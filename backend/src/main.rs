@@ -63,7 +63,7 @@ async fn main() -> anyhow::Result<()> {
         }
         Commands::Seed => {
             let pool = db::create_pool(&config.database_url).await?;
-            seeders::run_all(&pool, &config.jwt_secret).await?;
+            seeders::run_all(&pool).await?;
             tracing::info!("Seeder database selesai.");
         }
         Commands::Serve => {

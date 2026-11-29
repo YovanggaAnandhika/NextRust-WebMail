@@ -1,7 +1,7 @@
 use crate::db::orm::BaseRepository;
 use crate::error::AppResult;
 use crate::modules::rbac::permissions::models::PermissionEntity;
-use sqlx::PgPool;
+use sqlx::{PgExecutor, PgPool};
 
 #[derive(Debug, Clone)]
 pub struct PermissionRepository {
@@ -28,17 +28,25 @@ impl PermissionRepository {
         Ok(items)
     }
 
-    pub async fn upsert(&self, code: &str, scope: &str, description: &str) -> AppResult<()> {
-        let mut qb = self.repo.query_builder(
-            "INSERT INTO permissions (code, scope, description) VALUES (",
-        );
-        qb.push_bind(code)
-            .push(", ")
-            .push_bind(scope)
-            .push(", ")
-            .push_bind(description)
-            .push(") ON CONFLICT (code) DO NOTHING");
-        qb.build().execute(self.repo.pool()).await?;
+    pub async fn upsert<'e, E: PgExecutor<'e>>(
+        executor: E,
+        code: &str,
+        scope: &str,
+        description: &str,
+    ) -> AppResult<()> {
+        sqlx::query(
+            r#"
+            INSERT INTO permissions (code, scope, description)
+            VALUES ($1, $2, $3)
+            ON CONFLICT (code) DO UPDATE
+            SET scope = EXCLUDED.scope, description = EXCLUDED.description
+            "#,
+        )
+        .bind(code)
+        .bind(scope)
+        .bind(description)
+        .execute(executor)
+        .await?;
         Ok(())
     }
 }

@@ -2,6 +2,7 @@ use crate::db::orm::PageQuery;
 use crate::error::{AppError, AppResult};
 use crate::modules::rbac::roles::models::RoleEntity;
 use crate::modules::rbac::roles::repositories::RoleRepository;
+use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
 #[derive(Debug, Clone)]
@@ -18,6 +19,10 @@ pub struct RoleService {
 impl RoleService {
     pub fn new(repo: RoleRepository) -> Self {
         Self { repo }
+    }
+
+    pub fn pool(&self) -> &PgPool {
+        self.repo.pool()
     }
 
     pub async fn list_roles(
@@ -37,27 +42,21 @@ impl RoleService {
         Ok((out, total))
     }
 
-    pub async fn ensure_role(
-        &self,
+    pub async fn ensure_role_in_tx(
+        conn: &mut PgConnection,
         code: &str,
         name: &str,
         scope: &str,
         is_system: bool,
         permission_codes: &[String],
     ) -> AppResult<RoleEntity> {
-        if let Some(existing) = self.repo.find_by_code(code).await? {
-            self.repo
-                .sync_role_permissions(existing.id, permission_codes)
-                .await?;
-            return Ok(existing);
-        }
-        let role = self
-            .repo
-            .create_role(code, name, scope, None, is_system)
-            .await?;
-        self.repo
-            .sync_role_permissions(role.id, permission_codes)
-            .await?;
+        let role = match RoleRepository::find_by_code(&mut *conn, code).await? {
+            Some(existing) => existing,
+            None => {
+                RoleRepository::create_role(&mut *conn, code, name, scope, None, is_system).await?
+            }
+        };
+        RoleRepository::sync_role_permissions(&mut *conn, role.id, permission_codes).await?;
         Ok(role)
     }
 
@@ -72,14 +71,17 @@ impl RoleService {
         if !matches!(scope, "application" | "domain" | "mailbox") {
             return Err(AppError::InvalidInput("Scope role tidak valid".into()));
         }
-        let role = self
-            .repo
-            .create_role(code.trim(), name.trim(), scope, description, false)
-            .await?;
+        let role = RoleRepository::create_role(
+            self.pool(),
+            code.trim(),
+            name.trim(),
+            scope,
+            description,
+            false,
+        )
+        .await?;
         if !permission_codes.is_empty() {
-            self.repo
-                .sync_role_permissions(role.id, permission_codes)
-                .await?;
+            RoleRepository::sync_role_permissions(self.pool(), role.id, permission_codes).await?;
         }
         let assigned = self.repo.list_role_permissions(role.id).await?;
         Ok(RoleWithPermissions {
@@ -89,6 +91,6 @@ impl RoleService {
     }
 
     pub async fn assign_user_role(&self, user_id: Uuid, role_id: Uuid) -> AppResult<()> {
-        self.repo.assign_user_role(user_id, role_id).await
+        RoleRepository::assign_user_role(self.pool(), user_id, role_id).await
     }
 }

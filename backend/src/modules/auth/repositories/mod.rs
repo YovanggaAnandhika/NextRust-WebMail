@@ -2,7 +2,7 @@ use crate::db::orm::BaseRepository;
 use crate::error::AppResult;
 use crate::modules::auth::models::{UserEntity, UserSessionEntity};
 use chrono::{DateTime, Utc};
-use sqlx::PgPool;
+use sqlx::{PgExecutor, PgPool};
 use uuid::Uuid;
 
 #[derive(Debug, Clone)]
@@ -23,16 +23,38 @@ impl AuthRepository {
         self.users.find_by_id(id).await
     }
 
-    pub async fn find_user_by_email(&self, email: &str) -> AppResult<Option<UserEntity>> {
-        let mut qb = self
-            .users
-            .query_builder("SELECT * FROM users WHERE LOWER(email) = LOWER(");
-        qb.push_bind(email).push(") LIMIT 1");
-        let row = qb
-            .build_query_as::<UserEntity>()
-            .fetch_optional(self.users.pool())
-            .await?;
+    pub async fn find_user_by_email_with<'e, E: PgExecutor<'e>>(
+        executor: E,
+        email: &str,
+    ) -> AppResult<Option<UserEntity>> {
+        let row = sqlx::query_as::<_, UserEntity>(
+            "SELECT * FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1",
+        )
+        .bind(email)
+        .fetch_optional(executor)
+        .await?;
         Ok(row)
+    }
+
+    pub async fn find_user_by_email(&self, email: &str) -> AppResult<Option<UserEntity>> {
+        Self::find_user_by_email_with(self.users.pool(), email).await
+    }
+
+    pub async fn create_user_with<'e, E: PgExecutor<'e>>(
+        executor: E,
+        email: &str,
+        full_name: &str,
+        password_hash: &str,
+    ) -> AppResult<UserEntity> {
+        let user = sqlx::query_as::<_, UserEntity>(
+            "INSERT INTO users (email, full_name, password_hash) VALUES ($1, $2, $3) RETURNING *",
+        )
+        .bind(email)
+        .bind(full_name)
+        .bind(password_hash)
+        .fetch_one(executor)
+        .await?;
+        Ok(user)
     }
 
     pub async fn create_user(
@@ -41,21 +63,7 @@ impl AuthRepository {
         full_name: &str,
         password_hash: &str,
     ) -> AppResult<UserEntity> {
-        let mut qb = self.users.query_builder(
-            "INSERT INTO users (email, full_name, password_hash) VALUES (",
-        );
-        qb.push_bind(email)
-            .push(", ")
-            .push_bind(full_name)
-            .push(", ")
-            .push_bind(password_hash)
-            .push(") RETURNING *");
-
-        let user = qb
-            .build_query_as::<UserEntity>()
-            .fetch_one(self.users.pool())
-            .await?;
-        Ok(user)
+        Self::create_user_with(self.users.pool(), email, full_name, password_hash).await
     }
 
     pub async fn list_user_permissions(&self, user_id: Uuid) -> AppResult<Vec<String>> {

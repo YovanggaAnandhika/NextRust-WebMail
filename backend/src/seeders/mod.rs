@@ -1,24 +1,25 @@
 use crate::error::AppResult;
 use crate::modules::auth::repositories::AuthRepository;
-use crate::modules::auth::services::AuthService;
+use crate::modules::auth::services::hash_password;
 use crate::modules::rbac::permissions::repositories::PermissionRepository;
+use crate::modules::rbac::roles::models::RoleEntity;
 use crate::modules::rbac::roles::repositories::RoleRepository;
 use crate::modules::rbac::roles::services::RoleService;
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
+use uuid::Uuid;
 
-pub async fn run_all(pool: &PgPool, jwt_secret: &str) -> AppResult<()> {
-    let perm_repo = PermissionRepository::new(pool.clone());
-    let role_service = RoleService::new(RoleRepository::new(pool.clone()));
-    let auth_repo = AuthRepository::new(pool.clone());
-    let auth_service = AuthService::new(auth_repo.clone(), jwt_secret.to_string());
+pub async fn run_all(pool: &PgPool) -> AppResult<()> {
+    let mut tx = pool.begin().await?;
 
-    seed_permissions(&perm_repo).await?;
-    let super_admin_role = seed_roles(&role_service).await?;
-    seed_super_admin(&auth_repo, &auth_service, &role_service, super_admin_role.id).await?;
+    seed_permissions(&mut tx).await?;
+    let super_admin_role = seed_roles(&mut tx).await?;
+    seed_super_admin(&mut tx, super_admin_role.id).await?;
+
+    tx.commit().await?;
     Ok(())
 }
 
-async fn seed_permissions(perm_repo: &PermissionRepository) -> AppResult<()> {
+async fn seed_permissions(conn: &mut PgConnection) -> AppResult<()> {
     let perms = [
         ("*", "application", "Full root access"),
         ("sys.*", "application", "Full platform administration"),
@@ -38,66 +39,62 @@ async fn seed_permissions(perm_repo: &PermissionRepository) -> AppResult<()> {
     ];
 
     for (code, scope, desc) in perms {
-        perm_repo.upsert(code, scope, desc).await?;
+        PermissionRepository::upsert(&mut *conn, code, scope, desc).await?;
     }
     Ok(())
 }
 
-async fn seed_roles(
-    role_service: &RoleService,
-) -> AppResult<crate::modules::rbac::roles::models::RoleEntity> {
-    let super_admin = role_service
-        .ensure_role(
-            "super_admin",
-            "Super Administrator",
-            "application",
-            true,
-            &["*".to_string()],
-        )
-        .await?;
+async fn seed_roles(conn: &mut PgConnection) -> AppResult<RoleEntity> {
+    let super_admin = RoleService::ensure_role_in_tx(
+        conn,
+        "super_admin",
+        "Super Administrator",
+        "application",
+        true,
+        &["*".to_string()],
+    )
+    .await?;
 
-    role_service
-        .ensure_role(
-            "domain_admin",
-            "Domain Administrator",
-            "domain",
-            true,
-            &["domain.*".to_string()],
-        )
-        .await?;
+    RoleService::ensure_role_in_tx(
+        conn,
+        "domain_admin",
+        "Domain Administrator",
+        "domain",
+        true,
+        &["domain.*".to_string()],
+    )
+    .await?;
 
-    role_service
-        .ensure_role(
-            "mailbox_user",
-            "Mailbox User",
-            "mailbox",
-            true,
-            &["mailbox.*".to_string()],
-        )
-        .await?;
+    RoleService::ensure_role_in_tx(
+        conn,
+        "mailbox_user",
+        "Mailbox User",
+        "mailbox",
+        true,
+        &["mailbox.*".to_string()],
+    )
+    .await?;
 
     Ok(super_admin)
 }
 
-async fn seed_super_admin(
-    auth_repo: &AuthRepository,
-    auth_service: &AuthService,
-    role_service: &RoleService,
-    super_admin_role_id: uuid::Uuid,
-) -> AppResult<()> {
+async fn seed_super_admin(conn: &mut PgConnection, super_admin_role_id: Uuid) -> AppResult<()> {
     let email = "superadmin@dkaapis.com";
-    let user_id = match auth_repo.find_user_by_email(email).await? {
+    let user_id = match AuthRepository::find_user_by_email_with(&mut *conn, email).await? {
         Some(existing) => existing.id,
         None => {
-            let bundle = auth_service
-                .register(email, "DKAMAIL Super Admin", "superadmin")
-                .await?;
-            bundle.user.id
+            let password_hash = hash_password("superadmin")?;
+            let user = AuthRepository::create_user_with(
+                &mut *conn,
+                email,
+                "DKAMAIL Super Admin",
+                &password_hash,
+            )
+            .await?;
+            user.id
         }
     };
 
-    role_service
-        .assign_user_role(user_id, super_admin_role_id)
-        .await?;
+    RoleRepository::assign_user_role(&mut *conn, user_id, super_admin_role_id).await?;
     Ok(())
 }

@@ -1,7 +1,7 @@
 use crate::db::orm::{BaseRepository, PageQuery};
 use crate::error::AppResult;
 use crate::modules::rbac::roles::models::RoleEntity;
-use sqlx::PgPool;
+use sqlx::{PgExecutor, PgPool};
 use uuid::Uuid;
 
 #[derive(Debug, Clone)]
@@ -14,6 +14,10 @@ impl RoleRepository {
         Self {
             repo: BaseRepository::new(pool),
         }
+    }
+
+    pub fn pool(&self) -> &PgPool {
+        self.repo.pool()
     }
 
     pub async fn list(
@@ -60,71 +64,73 @@ impl RoleRepository {
         Ok(codes)
     }
 
-    pub async fn find_by_code(&self, code: &str) -> AppResult<Option<RoleEntity>> {
-        let mut qb = self
-            .repo
-            .query_builder("SELECT * FROM roles WHERE code = ");
-        qb.push_bind(code).push(" LIMIT 1");
-        let row = qb
-            .build_query_as::<RoleEntity>()
-            .fetch_optional(self.repo.pool())
+    pub async fn find_by_code<'e, E: PgExecutor<'e>>(
+        executor: E,
+        code: &str,
+    ) -> AppResult<Option<RoleEntity>> {
+        let row = sqlx::query_as::<_, RoleEntity>("SELECT * FROM roles WHERE code = $1 LIMIT 1")
+            .bind(code)
+            .fetch_optional(executor)
             .await?;
         Ok(row)
     }
 
-    pub async fn create_role(
-        &self,
+    pub async fn create_role<'e, E: PgExecutor<'e>>(
+        executor: E,
         code: &str,
         name: &str,
         scope: &str,
         description: Option<&str>,
         is_system: bool,
     ) -> AppResult<RoleEntity> {
-        let mut qb = self.repo.query_builder(
-            "INSERT INTO roles (code, name, scope, description, is_system) VALUES (",
-        );
-        qb.push_bind(code)
-            .push(", ")
-            .push_bind(name)
-            .push(", ")
-            .push_bind(scope)
-            .push(", ")
-            .push_bind(description)
-            .push(", ")
-            .push_bind(is_system)
-            .push(") RETURNING *");
-        let role = qb
-            .build_query_as::<RoleEntity>()
-            .fetch_one(self.repo.pool())
-            .await?;
+        let role = sqlx::query_as::<_, RoleEntity>(
+            r#"
+            INSERT INTO roles (code, name, scope, description, is_system)
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING *
+            "#,
+        )
+        .bind(code)
+        .bind(name)
+        .bind(scope)
+        .bind(description)
+        .bind(is_system)
+        .fetch_one(executor)
+        .await?;
         Ok(role)
     }
 
-    pub async fn sync_role_permissions(
-        &self,
+    pub async fn sync_role_permissions<'e, E: PgExecutor<'e>>(
+        executor: E,
         role_id: Uuid,
         permission_codes: &[String],
     ) -> AppResult<()> {
-        let sql = r#"
+        sqlx::query(
+            r#"
             INSERT INTO role_permissions (role_id, permission_id)
             SELECT $1, id FROM permissions WHERE code = ANY($2)
             ON CONFLICT DO NOTHING
-        "#;
-        sqlx::query(sql)
-            .bind(role_id)
-            .bind(permission_codes)
-            .execute(self.repo.pool())
-            .await?;
+            "#,
+        )
+        .bind(role_id)
+        .bind(permission_codes)
+        .execute(executor)
+        .await?;
         Ok(())
     }
 
-    pub async fn assign_user_role(&self, user_id: Uuid, role_id: Uuid) -> AppResult<()> {
-        let sql = "INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2) ON CONFLICT DO NOTHING";
-        sqlx::query(sql)
-            .bind(user_id)
-            .bind(role_id)
-            .execute(self.repo.pool())
-            .await?;
+    pub async fn assign_user_role<'e, E: PgExecutor<'e>>(
+        executor: E,
+        user_id: Uuid,
+        role_id: Uuid,
+    ) -> AppResult<()> {
+        sqlx::query(
+            "INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2) ON CONFLICT DO NOTHING",
+        )
+        .bind(user_id)
+        .bind(role_id)
+        .execute(executor)
+        .await?;
         Ok(())
     }
 }
