@@ -3,7 +3,12 @@ import { ComposeEditor } from "@/components/mail/ComposeEditor";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { fetchActiveMailbox } from "@/lib/queries/mail";
 
-export default async function ComposePage() {
+export default async function ComposePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ to?: string; subject?: string }>;
+}) {
+  const sp = await searchParams;
   const mailbox = await fetchActiveMailbox();
 
   return (
@@ -24,6 +29,8 @@ export default async function ComposePage() {
           model={{
             mailboxId: mailbox?.id ?? "",
             fromAddress: mailbox?.email ?? "user@dkamail.local",
+            defaultTo: sp.to ? [sp.to] : [],
+            defaultSubject: sp.subject ?? "",
           }}
         />
       </div>
