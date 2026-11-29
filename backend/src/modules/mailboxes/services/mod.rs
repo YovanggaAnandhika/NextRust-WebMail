@@ -1,3 +1,4 @@
+pub mod filters;
 pub mod settings;
 
 use crate::db::orm::PageQuery;

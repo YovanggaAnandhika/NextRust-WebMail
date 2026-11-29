@@ -1,3 +1,5 @@
+pub mod admin;
+
 use crate::db::orm::{BaseRepository, PageQuery};
 use crate::error::AppResult;
 use crate::modules::queue::models::OutboundQueueEntity;

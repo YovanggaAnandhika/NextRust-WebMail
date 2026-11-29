@@ -14,7 +14,7 @@ pub struct SaveSignatureInput<'a> {
 }
 
 impl MailboxService {
-    async fn assert_owner(&self, user_id: Uuid, mailbox_id: Uuid) -> AppResult<()> {
+    pub(super) async fn assert_owner(&self, user_id: Uuid, mailbox_id: Uuid) -> AppResult<()> {
         let mailbox = self
             .repo
             .find_by_id(mailbox_id)

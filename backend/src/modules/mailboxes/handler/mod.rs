@@ -1,3 +1,5 @@
+mod filters;
+
 use crate::db::orm::PageQuery;
 use crate::interceptor::AuthContext;
 use crate::modules::mailboxes::services::settings::SaveSignatureInput;
@@ -5,10 +7,11 @@ use crate::modules::mailboxes::services::{MailboxService, MailboxWithQuota};
 use crate::proto::dkamail::mailboxes::mailbox_service_server::MailboxService as MailboxServiceTrait;
 use crate::proto::dkamail::mailboxes::{
     ActionStatusResponse, AppPasswordItem, CreateAppPasswordRequest, CreateAppPasswordResponse,
-    CreateMailboxRequest, DeleteAppPasswordRequest, DeleteSignatureRequest,
-    ListAppPasswordsRequest, ListAppPasswordsResponse, ListMailboxesRequest,
-    ListMailboxesResponse, ListSignaturesRequest, ListSignaturesResponse, MailboxItem,
-    SaveSignatureRequest, SignatureItem,
+    CreateFilterRuleRequest, CreateMailboxRequest, DeleteAppPasswordRequest,
+    DeleteFilterRuleRequest, DeleteSignatureRequest, FilterRuleItem, ListAppPasswordsRequest,
+    ListAppPasswordsResponse, ListFilterRulesRequest, ListFilterRulesResponse,
+    ListMailboxesRequest, ListMailboxesResponse, ListSignaturesRequest, ListSignaturesResponse,
+    MailboxItem, SaveSignatureRequest, SignatureItem,
 };
 use tonic::{Request, Response, Status};
 use uuid::Uuid;
@@ -208,6 +211,27 @@ impl MailboxServiceTrait for MailboxGrpcHandler {
             .map_err(|_| Status::invalid_argument("signature_id UUID tidak valid"))?;
         let success = self.service.delete_signature(ctx.user_id, mailbox_id, sig_id).await?;
         Ok(Response::new(ActionStatusResponse { success }))
+    }
+
+    async fn list_filter_rules(
+        &self,
+        request: Request<ListFilterRulesRequest>,
+    ) -> Result<Response<ListFilterRulesResponse>, Status> {
+        self.handle_list_filters(request).await
+    }
+
+    async fn create_filter_rule(
+        &self,
+        request: Request<CreateFilterRuleRequest>,
+    ) -> Result<Response<FilterRuleItem>, Status> {
+        self.handle_create_filter(request).await
+    }
+
+    async fn delete_filter_rule(
+        &self,
+        request: Request<DeleteFilterRuleRequest>,
+    ) -> Result<Response<ActionStatusResponse>, Status> {
+        self.handle_delete_filter(request).await
     }
 }
 

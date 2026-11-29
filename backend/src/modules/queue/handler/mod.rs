@@ -2,7 +2,11 @@ use crate::db::orm::PageQuery;
 use crate::interceptor::AuthContext;
 use crate::modules::queue::services::QueueService;
 use crate::proto::dkamail::queue::queue_service_server::QueueService as QueueServiceTrait;
-use crate::proto::dkamail::queue::{ListQueueJobsRequest, ListQueueJobsResponse, QueueJobItem};
+use crate::proto::dkamail::queue::{
+    AuditLogItem, CertificateItem, EmptyRequest, ListAuditLogsResponse,
+    ListCertificatesResponse, ListQueueJobsRequest, ListQueueJobsResponse, QueueJobItem,
+    SaveCertificateRequest, ServerStatsResponse,
+};
 use tonic::{Request, Response, Status};
 
 pub struct QueueGrpcHandler {
@@ -51,6 +55,83 @@ impl QueueServiceTrait for QueueGrpcHandler {
                 })
                 .collect(),
             total,
+        }))
+    }
+
+    async fn get_server_stats(
+        &self,
+        request: Request<EmptyRequest>,
+    ) -> Result<Response<ServerStatsResponse>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("sys.queue:read")?;
+        let s = self.service.get_server_stats().await?;
+        Ok(Response::new(ServerStatsResponse {
+            total_domains: s.total_domains,
+            total_mailboxes: s.total_mailboxes,
+            total_messages: s.total_messages,
+            pending_queue: s.pending_queue,
+            sent_queue: s.sent_queue,
+            failed_queue: s.failed_queue,
+        }))
+    }
+
+    async fn list_certificates(
+        &self,
+        request: Request<EmptyRequest>,
+    ) -> Result<Response<ListCertificatesResponse>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("sys.queue:read")?;
+        let rows = self.service.list_certificates().await?;
+        Ok(Response::new(ListCertificatesResponse {
+            items: rows
+                .into_iter()
+                .map(|c| CertificateItem {
+                    id: c.id.to_string(),
+                    common_name: c.common_name,
+                    is_active: c.is_active,
+                    expires_at: c.expires_at.map(|d| d.to_rfc3339()).unwrap_or_default(),
+                })
+                .collect(),
+        }))
+    }
+
+    async fn save_certificate(
+        &self,
+        request: Request<SaveCertificateRequest>,
+    ) -> Result<Response<CertificateItem>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("sys.domains:write")?;
+        let req = request.into_inner();
+        let c = self
+            .service
+            .save_certificate(&req.common_name, &req.cert_pem, &req.key_pem)
+            .await?;
+        Ok(Response::new(CertificateItem {
+            id: c.id.to_string(),
+            common_name: c.common_name,
+            is_active: c.is_active,
+            expires_at: c.expires_at.map(|d| d.to_rfc3339()).unwrap_or_default(),
+        }))
+    }
+
+    async fn list_audit_logs(
+        &self,
+        request: Request<EmptyRequest>,
+    ) -> Result<Response<ListAuditLogsResponse>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("sys.queue:read")?;
+        let rows = self.service.list_audit_logs().await?;
+        Ok(Response::new(ListAuditLogsResponse {
+            items: rows
+                .into_iter()
+                .map(|a| AuditLogItem {
+                    id: a.id.to_string(),
+                    action: a.action,
+                    resource_type: a.resource_type,
+                    ip_address: a.ip_address.unwrap_or_default(),
+                    created_at: a.created_at.to_rfc3339(),
+                })
+                .collect(),
         }))
     }
 }

@@ -95,3 +95,36 @@ message DeleteSignatureRequest {
 message ActionStatusResponse {
   bool success = 1;
 }
+
+message FilterRuleItem {
+  string id = 1;
+  string name = 2;
+  string field_name = 3;
+  string operator = 4;
+  string match_value = 5;
+  string action_type = 6;
+  string target_value = 7;
+}
+
+message ListFilterRulesRequest {
+  string mailbox_id = 1;
+}
+
+message ListFilterRulesResponse {
+  repeated FilterRuleItem items = 1;
+}
+
+message CreateFilterRuleRequest {
+  string mailbox_id = 1;
+  string name = 2;
+  string field_name = 3;
+  string operator = 4;
+  string match_value = 5;
+  string action_type = 6;
+  string target_value = 7;
+}
+
+message DeleteFilterRuleRequest {
+  string mailbox_id = 1;
+  string rule_id = 2;
+}

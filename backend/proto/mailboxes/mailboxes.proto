@@ -13,4 +13,7 @@ service MailboxService {
   rpc ListSignatures(ListSignaturesRequest) returns (ListSignaturesResponse);
   rpc SaveSignature(SaveSignatureRequest) returns (SignatureItem);
   rpc DeleteSignature(DeleteSignatureRequest) returns (ActionStatusResponse);
+  rpc ListFilterRules(ListFilterRulesRequest) returns (ListFilterRulesResponse);
+  rpc CreateFilterRule(CreateFilterRuleRequest) returns (FilterRuleItem);
+  rpc DeleteFilterRule(DeleteFilterRuleRequest) returns (ActionStatusResponse);
 }
