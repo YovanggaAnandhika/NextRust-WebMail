@@ -1,6 +1,8 @@
+pub mod outbound_queue;
+
 use sqlx::PgPool;
 
-/// Background workers (outbound_queue, imap_idle, cert_renewal, s3_sync, trash_cleanup).
-pub fn spawn_background_workers(_pool: PgPool) {
-    tracing::info!("Background workers siap dijalankan");
+pub fn spawn_background_workers(pool: PgPool) {
+    tokio::spawn(outbound_queue::run_loop(pool));
+    tracing::info!("Background workers berjalan (outbound_queue)");
 }

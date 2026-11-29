@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package dkamail.messages;
+
+import "messages/messages.common.proto";
+
+service MessageService {
+  rpc ListThreads(ListThreadsRequest) returns (ListThreadsResponse);
+  rpc GetThread(GetThreadRequest) returns (GetThreadResponse);
+  rpc SendMail(SendMailRequest) returns (SendMailResponse);
+  rpc UpdateThreadFlags(UpdateThreadFlagsRequest) returns (UpdateThreadFlagsResponse);
+}

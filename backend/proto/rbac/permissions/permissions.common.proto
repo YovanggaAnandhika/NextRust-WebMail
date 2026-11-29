@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package dkamail.rbac.permissions;
+
+message PermissionItem {
+  string id = 1;
+  string code = 2;
+  string scope = 3;
+  string description = 4;
+}
+
+message ListPermissionsRequest {
+  string scope = 1;
+}
+
+message ListPermissionsResponse {
+  repeated PermissionItem items = 1;
+}

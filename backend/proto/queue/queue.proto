@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package dkamail.queue;
+
+import "queue/queue.common.proto";
+
+service QueueService {
+  rpc ListQueueJobs(ListQueueJobsRequest) returns (ListQueueJobsResponse);
+}

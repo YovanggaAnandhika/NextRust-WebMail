@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package dkamail.mailboxes;
+
+import "mailboxes/mailboxes.common.proto";
+
+service MailboxService {
+  rpc ListMailboxes(ListMailboxesRequest) returns (ListMailboxesResponse);
+  rpc CreateMailbox(CreateMailboxRequest) returns (MailboxItem);
+  rpc CreateAppPassword(CreateAppPasswordRequest) returns (CreateAppPasswordResponse);
+}

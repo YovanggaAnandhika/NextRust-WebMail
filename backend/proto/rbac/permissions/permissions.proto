@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package dkamail.rbac.permissions;
+
+import "rbac/permissions/permissions.common.proto";
+
+service PermissionService {
+  rpc ListPermissions(ListPermissionsRequest) returns (ListPermissionsResponse);
+}

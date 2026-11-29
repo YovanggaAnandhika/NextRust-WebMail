@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package dkamail.domains;
+
+import "domains/domains.common.proto";
+
+service DomainService {
+  rpc ListDomains(ListDomainsRequest) returns (ListDomainsResponse);
+  rpc CreateDomain(CreateDomainRequest) returns (DomainItem);
+  rpc VerifyDomainDns(VerifyDomainDnsRequest) returns (DomainItem);
+}

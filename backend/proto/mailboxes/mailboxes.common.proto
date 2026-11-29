@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package dkamail.mailboxes;
+
+message MailboxItem {
+  string id = 1;
+  string user_id = 2;
+  string domain_id = 3;
+  string email_address = 4;
+  string display_name = 5;
+  bool is_active = 6;
+  int64 storage_limit_bytes = 7;
+  int64 storage_used_bytes = 8;
+}
+
+message CreateMailboxRequest {
+  string user_id = 1;
+  string domain_id = 2;
+  string local_part = 3;
+  string display_name = 4;
+  int64 storage_limit_bytes = 5;
+}
+
+message ListMailboxesRequest {
+  uint32 page = 1;
+  uint32 per_page = 2;
+}
+
+message ListMailboxesResponse {
+  repeated MailboxItem items = 1;
+  int64 total = 2;
+}
+
+message CreateAppPasswordRequest {
+  string mailbox_id = 1;
+  string label = 2;
+}
+
+message CreateAppPasswordResponse {
+  string id = 1;
+  string label = 2;
+  string plain_password = 3;
+}

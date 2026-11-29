@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package dkamail.domains;
+
+message DomainDnsRecord {
+  string id = 1;
+  string record_type = 2;
+  string host_name = 3;
+  string record_value = 4;
+  int32 priority = 5;
+  bool proxied = 6;
+  bool is_verified = 7;
+}
+
+message DomainItem {
+  string id = 1;
+  string name = 2;
+  string mail_host = 3;
+  string cloudflare_zone_id = 4;
+  bool is_verified = 5;
+  bool is_active = 6;
+  repeated DomainDnsRecord dns_records = 7;
+}
+
+message CreateDomainRequest {
+  string name = 1;
+  string mail_host = 2;
+  string mail_server_ip = 3;
+  string cloudflare_zone_id = 4;
+}
+
+message ListDomainsRequest {
+  uint32 page = 1;
+  uint32 per_page = 2;
+}
+
+message ListDomainsResponse {
+  repeated DomainItem items = 1;
+  int64 total = 2;
+}
+
+message VerifyDomainDnsRequest {
+  string domain_id = 1;
+}

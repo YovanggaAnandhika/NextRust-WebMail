@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package dkamail.queue;
+
+message QueueJobItem {
+  string id = 1;
+  string message_id = 2;
+  string sender_address = 3;
+  string recipient_address = 4;
+  string status = 5;
+  int32 retry_count = 6;
+  string last_error = 7;
+  string next_attempt_at = 8;
+}
+
+message ListQueueJobsRequest {
+  string status = 1;
+  uint32 page = 2;
+  uint32 per_page = 3;
+}
+
+message ListQueueJobsResponse {
+  repeated QueueJobItem items = 1;
+  int64 total = 2;
+}
