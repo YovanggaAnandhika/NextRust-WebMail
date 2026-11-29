@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { ThreadDetailData } from "@/lib/queries/thread";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { RichMailEditor } from "@/components/mail/RichMailEditor";
 import { updateThreadFlagsAction } from "@/lib/actions/thread";
 import { sendMailAction } from "@/lib/actions/mail";
 
@@ -26,7 +27,8 @@ interface ThreadViewProps {
 export function ThreadView({ model, mailboxId }: ThreadViewProps) {
   const [showDetails, setShowDetails] = useState<Record<string, boolean>>({});
   const [replyMode, setReplyMode] = useState<"reply" | "forward" | null>(null);
-  const [replyBody, setReplyBody] = useState("");
+  const [replyBodyHtml, setReplyBodyHtml] = useState("");
+  const [replyBodyText, setReplyBodyText] = useState("");
   const [forwardTo, setForwardTo] = useState("");
   const [sending, setSending] = useState(false);
 
@@ -40,7 +42,7 @@ export function ThreadView({ model, mailboxId }: ThreadViewProps) {
         : firstSender
           ? [firstSender.emailAddress]
           : [];
-    if (target.length === 0 || !replyBody.trim()) return;
+    if (target.length === 0 || !replyBodyText.trim()) return;
 
     setSending(true);
     await sendMailAction({
@@ -49,12 +51,13 @@ export function ThreadView({ model, mailboxId }: ThreadViewProps) {
       ccAddresses: [],
       subject:
         replyMode === "forward" ? `Fwd: ${model.subject}` : `Re: ${model.subject}`,
-      bodyText: replyBody,
-      bodyHtml: `<p>${replyBody.replace(/\n/g, "<br/>")}</p>`,
+      bodyText: replyBodyText,
+      bodyHtml: replyBodyHtml,
       inReplyTo: model.messages[model.messages.length - 1]?.rfcMessageId,
     });
     setSending(false);
-    setReplyBody("");
+    setReplyBodyHtml("");
+    setReplyBodyText("");
     setReplyMode(null);
   };
 
@@ -270,12 +273,12 @@ export function ThreadView({ model, mailboxId }: ThreadViewProps) {
             />
           )}
 
-          <textarea
-            rows={4}
-            value={replyBody}
-            onChange={(e) => setReplyBody(e.target.value)}
+          <RichMailEditor
             placeholder="Tulis balasan Anda di sini..."
-            className="w-full rounded-xl border border-subtle bg-elevated p-3.5 text-sm text-primary outline-none focus:border-accent"
+            onChange={(html, text) => {
+              setReplyBodyHtml(html);
+              setReplyBodyText(text);
+            }}
           />
 
           <div className="flex justify-end">

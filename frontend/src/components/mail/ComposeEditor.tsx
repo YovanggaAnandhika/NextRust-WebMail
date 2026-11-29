@@ -2,12 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import Placeholder from "@tiptap/extension-placeholder";
-import { Bold, Italic, List, ListOrdered, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { ComposeModel, ComposeModelConfig } from "@/lib/models/ComposeModel";
 import { sendMailAction } from "@/lib/actions/mail";
+import { RichMailEditor } from "@/components/mail/RichMailEditor";
 
 interface ComposeEditorProps {
   model: ComposeModel | ComposeModelConfig;
@@ -22,17 +20,10 @@ export function ComposeEditor({ model }: ComposeEditorProps) {
   const [toText, setToText] = useState(vm.toAddresses.join(", "));
   const [ccText, setCcText] = useState("");
   const [subject, setSubject] = useState(vm.subject);
+  const [bodyHtml, setBodyHtml] = useState("");
+  const [bodyText, setBodyText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-
-  const editor = useEditor({
-    immediatelyRender: false,
-    extensions: [
-      StarterKit,
-      Placeholder.configure({ placeholder: "Tulis isi email di sini..." }),
-    ],
-    content: "",
-  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,8 +49,8 @@ export function ComposeEditor({ model }: ComposeEditorProps) {
       toAddresses,
       ccAddresses,
       subject,
-      bodyText: editor?.getText() ?? "",
-      bodyHtml: editor?.getHTML() ?? "",
+      bodyText,
+      bodyHtml,
       inReplyTo: vm.inReplyTo,
     });
     setSending(false);
@@ -72,12 +63,9 @@ export function ComposeEditor({ model }: ComposeEditorProps) {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="glass-panel w-full space-y-4 rounded-2xl p-6"
-    >
+    <form onSubmit={handleSubmit} className="glass-panel w-full space-y-4 rounded-2xl p-6">
       <div className="flex items-center justify-between border-b border-subtle pb-3">
-        <h1 className="text-xl font-bold text-primary">Tulis Email Baru</h1>
+        <h2 className="text-base font-bold text-primary">Komposisi Pesan</h2>
         <span className="text-xs text-secondary">Enkripsi At-Rest AES-256-GCM</span>
       </div>
 
@@ -137,45 +125,12 @@ export function ComposeEditor({ model }: ComposeEditorProps) {
 
         <div>
           <label className="mb-1 block text-xs font-medium text-secondary">Pesan</label>
-          <div className="w-full overflow-hidden rounded-lg border border-subtle bg-app">
-            <div className="flex items-center gap-1 border-b border-subtle bg-elevated px-3 py-1.5">
-              <button
-                type="button"
-                onClick={() => editor?.chain().focus().toggleBold().run()}
-                className="rounded p-1.5 text-secondary transition hover:bg-muted hover:text-primary"
-                title="Bold"
-              >
-                <Bold className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => editor?.chain().focus().toggleItalic().run()}
-                className="rounded p-1.5 text-secondary transition hover:bg-muted hover:text-primary"
-                title="Italic"
-              >
-                <Italic className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => editor?.chain().focus().toggleBulletList().run()}
-                className="rounded p-1.5 text-secondary transition hover:bg-muted hover:text-primary"
-                title="Bullet List"
-              >
-                <List className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => editor?.chain().focus().toggleOrderedList().run()}
-                className="rounded p-1.5 text-secondary transition hover:bg-muted hover:text-primary"
-                title="Numbered List"
-              >
-                <ListOrdered className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="p-3 text-sm text-primary">
-              <EditorContent editor={editor} />
-            </div>
-          </div>
+          <RichMailEditor
+            onChange={(html, text) => {
+              setBodyHtml(html);
+              setBodyText(text);
+            }}
+          />
         </div>
       </div>
 
@@ -183,9 +138,9 @@ export function ComposeEditor({ model }: ComposeEditorProps) {
         <button
           type="submit"
           disabled={sending}
-          className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition hover:opacity-90 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground shadow-sm transition hover:opacity-90 disabled:opacity-50"
         >
-          <Send className="h-4 w-4" />
+          <Send className="h-4 w-4" strokeWidth={1.75} />
           {sending ? "Mengirim..." : "Kirim Email"}
         </button>
       </div>
