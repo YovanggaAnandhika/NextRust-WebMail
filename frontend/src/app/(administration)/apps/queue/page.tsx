@@ -1,9 +1,17 @@
 import { AdminShell } from "@/components/layout/AdminShell";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PaginationBar } from "@/components/ui/PaginationBar";
 import { fetchQueueJobs } from "@/lib/queries/admin";
 
-export default async function QueueMonitorPage() {
-  const data = await fetchQueueJobs();
+export default async function QueueMonitorPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const sp = await searchParams;
+  const page = Math.max(1, Number(sp.page ?? "1") || 1);
+  const perPage = 25;
+  const data = await fetchQueueJobs(page, perPage);
 
   return (
     <AdminShell activeMenu="queue">
@@ -20,7 +28,7 @@ export default async function QueueMonitorPage() {
           }}
         />
 
-        <div className="w-full overflow-x-auto rounded-xl border border-subtle bg-surface shadow-sm">
+        <div className="glass-panel w-full overflow-x-auto rounded-2xl">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-subtle bg-elevated text-xs uppercase text-secondary">
               <tr>
@@ -59,6 +67,15 @@ export default async function QueueMonitorPage() {
               )}
             </tbody>
           </table>
+
+          <PaginationBar
+            model={{
+              page,
+              perPage,
+              total: data.total,
+              basePath: "/apps/queue",
+            }}
+          />
         </div>
       </div>
     </AdminShell>
