@@ -1,15 +1,22 @@
-import { Globe, Activity, Shield, Users, Key } from "lucide-react";
+import { Globe, Activity, Shield, Users, Key, Server, Lock, FileClock } from "lucide-react";
 import { AppShellFrame, ShellNavGroup } from "@/components/layout/AppShellFrame";
 
 interface AdminShellProps {
-  activeMenu: "domains" | "queue" | "mailboxes" | "access";
+  activeMenu: "dashboard" | "domains" | "queue" | "mailboxes" | "access" | "certificates" | "audit-logs";
   children: React.ReactNode;
 }
 
 const ADMIN_GROUPS: ShellNavGroup[] = [
   {
-    title: "Infrastruktur Mail",
+    title: "Ringkasan & Infrastruktur",
     items: [
+      {
+        key: "dashboard",
+        label: "Dashboard Server",
+        desc: "Port SMTP/IMAP & metrik",
+        href: "/apps/dashboard",
+        icon: <Server className="h-4 w-4" strokeWidth={1.75} />,
+      },
       {
         key: "domains",
         label: "Domain & DNS",
@@ -24,10 +31,17 @@ const ADMIN_GROUPS: ShellNavGroup[] = [
         href: "/apps/queue",
         icon: <Activity className="h-4 w-4" strokeWidth={1.75} />,
       },
+      {
+        key: "certificates",
+        label: "Sertifikat TLS",
+        desc: "SMTPS 465 & IMAPS 993",
+        href: "/apps/certificates",
+        icon: <Lock className="h-4 w-4" strokeWidth={1.75} />,
+      },
     ],
   },
   {
-    title: "Akses & Identitas",
+    title: "Akses & Audit",
     items: [
       {
         key: "mailboxes",
@@ -42,6 +56,13 @@ const ADMIN_GROUPS: ShellNavGroup[] = [
         desc: "RBAC wildcard policy",
         href: "/apps/access",
         icon: <Key className="h-4 w-4" strokeWidth={1.75} />,
+      },
+      {
+        key: "audit-logs",
+        label: "Audit Log",
+        desc: "Jejak aktivitas sistem",
+        href: "/apps/audit-logs",
+        icon: <FileClock className="h-4 w-4" strokeWidth={1.75} />,
       },
     ],
   },

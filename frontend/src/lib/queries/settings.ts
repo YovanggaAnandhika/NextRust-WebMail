@@ -133,39 +133,6 @@ export async function fetchSignatures(mailboxId: string): Promise<SignatureData[
   }
 }
 
-export async function fetchFilterRules(mailboxId: string): Promise<FilterRuleData[]> {
-  const token = await getSessionToken();
-  if (!token || !mailboxId) return [];
-  try {
-    const client = getDkamailServiceClient<GrpcMailboxSettingsClient>(
-      "mailboxes/mailboxes.proto",
-      "mailboxes",
-      "MailboxService",
-    );
-    return await new Promise((resolve) => {
-      client.ListFilterRules({ mailbox_id: mailboxId }, createAuthMetadata(token), (err, res) => {
-        if (err || !res?.items) {
-          resolve([]);
-          return;
-        }
-        resolve(
-          res.items.map((r) => ({
-            id: r.id,
-            name: r.name,
-            fieldName: r.field_name,
-            operator: r.operator,
-            matchValue: r.match_value,
-            actionType: r.action_type,
-            targetValue: r.target_value,
-          })),
-        );
-      });
-    });
-  } catch {
-    return [];
-  }
-}
-
 export async function fetchAppPasswords(mailboxId: string): Promise<AppPasswordData[]> {
   const token = await getSessionToken();
   if (!token || !mailboxId) return [];
@@ -186,39 +153,6 @@ export async function fetchAppPasswords(mailboxId: string): Promise<AppPasswordD
             id: a.id,
             label: a.label,
             createdAt: a.created_at,
-          })),
-        );
-      });
-    });
-  } catch {
-    return [];
-  }
-}
-
-export async function fetchFilterRules(mailboxId: string): Promise<FilterRuleData[]> {
-  const token = await getSessionToken();
-  if (!token || !mailboxId) return [];
-  try {
-    const client = getDkamailServiceClient<GrpcMailboxSettingsClient>(
-      "mailboxes/mailboxes.proto",
-      "mailboxes",
-      "MailboxService",
-    );
-    return await new Promise((resolve) => {
-      client.ListFilterRules({ mailbox_id: mailboxId }, createAuthMetadata(token), (err, res) => {
-        if (err || !res?.items) {
-          resolve([]);
-          return;
-        }
-        resolve(
-          res.items.map((r) => ({
-            id: r.id,
-            name: r.name,
-            fieldName: r.field_name,
-            operator: r.operator,
-            matchValue: r.match_value,
-            actionType: r.action_type,
-            targetValue: r.target_value,
           })),
         );
       });
