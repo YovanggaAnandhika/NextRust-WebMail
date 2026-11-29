@@ -53,7 +53,7 @@ async fn main() -> anyhow::Result<()> {
     let config = Arc::new(AppConfig::from_env());
     let pool = db::create_pool(&config.database_url).await?;
 
-    if cli::try_handle_cli(&pool).await? {
+    if cli::try_handle_cli(&pool, &config).await? {
         return Ok(());
     }
 

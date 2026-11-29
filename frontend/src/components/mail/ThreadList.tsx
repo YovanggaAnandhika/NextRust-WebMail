@@ -17,6 +17,7 @@ import {
   Send,
   FileText,
   AlertOctagon,
+  Clock,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ThreadListModel, ThreadListParams } from "@/lib/models/ThreadModel";
@@ -34,6 +35,8 @@ const INBOX_TABS = [
 
 function FolderIcon({ slug, className }: { slug: string; className: string }) {
   switch (slug) {
+    case "outbox":
+      return <Clock className={className} strokeWidth={1.75} />;
     case "sent":
       return <Send className={className} strokeWidth={1.75} />;
     case "drafts":
@@ -51,6 +54,8 @@ function FolderIcon({ slug, className }: { slug: string; className: string }) {
 
 function getFolderIconType(slug: string) {
   switch (slug) {
+    case "outbox":
+      return Clock;
     case "sent":
       return Send;
     case "drafts":
@@ -147,7 +152,7 @@ export function ThreadList({ model }: ThreadListProps) {
           />
         </div>
 
-        <div className="inline-flex items-center gap-1 rounded-xl border border-subtle bg-elevated p-1">
+        <div className="glass-panel inline-flex items-center gap-1 rounded-xl p-1">
           {filterChips.map((chip) => {
             const Icon = chip.icon;
             const active = filterMode === chip.id;
@@ -156,10 +161,10 @@ export function ThreadList({ model }: ThreadListProps) {
                 key={chip.id}
                 type="button"
                 onClick={() => setFilterMode(chip.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 ${
                   active
-                    ? "bg-surface text-primary shadow-sm ring-1 ring-subtle"
-                    : "text-secondary hover:text-primary"
+                    ? "glass-active text-accent"
+                    : "border border-transparent text-secondary hover:bg-elevated/70 hover:text-primary"
                 }`}
               >
                 <Icon className={`h-3.5 w-3.5 ${active ? "text-accent" : ""}`} strokeWidth={1.75} />
@@ -179,9 +184,9 @@ export function ThreadList({ model }: ThreadListProps) {
 
       {/* Thread Container */}
       <div className="glass-panel w-full overflow-hidden rounded-2xl">
-        <div className="flex flex-wrap items-center justify-between border-b border-subtle px-3">
+        <div className="flex flex-wrap items-center justify-between border-b border-subtle px-3 py-2">
           {isInbox ? (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               {INBOX_TABS.map((tab) => {
                 const Icon = tab.icon;
                 const active = categoryTab === tab.id;
@@ -190,17 +195,14 @@ export function ThreadList({ model }: ThreadListProps) {
                     key={tab.id}
                     type="button"
                     onClick={() => setCategoryTab(tab.id)}
-                    className={`relative flex items-center gap-2 rounded-t-lg px-4 py-3 text-xs font-semibold ${
+                    className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${
                       active
-                        ? "text-accent"
-                        : "text-secondary hover:bg-elevated/60 hover:text-primary"
+                        ? "glass-active text-accent"
+                        : "border border-transparent text-secondary hover:bg-elevated/70 hover:text-primary"
                     }`}
                   >
                     <Icon className="h-4 w-4" strokeWidth={1.75} />
                     <span>{tab.label}</span>
-                    {active && (
-                      <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-accent" />
-                    )}
                   </button>
                 );
               })}

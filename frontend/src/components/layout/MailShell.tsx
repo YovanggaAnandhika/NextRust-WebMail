@@ -11,6 +11,7 @@ import {
   HardDrive,
   Users,
   Bell,
+  Clock,
 } from "lucide-react";
 import { AppShellFrame, ShellNavGroup } from "@/components/layout/AppShellFrame";
 
@@ -36,6 +37,13 @@ const MAIL_GROUPS: ShellNavGroup[] = [
         desc: "Ditandai penting",
         href: "/starred",
         icon: <Star className="h-4 w-4" strokeWidth={1.75} />,
+      },
+      {
+        key: "outbox",
+        label: "Kotak Keluar",
+        desc: "Antrean pengiriman",
+        href: "/outbox",
+        icon: <Clock className="h-4 w-4" strokeWidth={1.75} />,
       },
       {
         key: "sent",

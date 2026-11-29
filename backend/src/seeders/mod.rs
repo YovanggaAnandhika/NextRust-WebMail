@@ -1,3 +1,5 @@
+pub mod demo;
+
 use crate::error::AppResult;
 use crate::modules::auth::repositories::AuthRepository;
 use crate::modules::auth::services::hash_password;
@@ -16,6 +18,12 @@ pub async fn run_all(pool: &PgPool) -> AppResult<()> {
     seed_super_admin(&mut tx, super_admin_role.id).await?;
 
     tx.commit().await?;
+    Ok(())
+}
+
+pub async fn run_demo(pool: &PgPool, master_key_hex: &str, storage_root: &str) -> AppResult<()> {
+    run_all(pool).await?;
+    demo::seed_demo_data(pool, master_key_hex, storage_root).await?;
     Ok(())
 }
 

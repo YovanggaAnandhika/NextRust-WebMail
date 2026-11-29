@@ -36,6 +36,7 @@ export class ThreadListModel {
     const map: Record<string, string> = {
       inbox: "Kotak Masuk",
       starred: "Berbintang",
+      outbox: "Kotak Keluar",
       sent: "Terkirim",
       drafts: "Draf",
       spam: "Spam",
