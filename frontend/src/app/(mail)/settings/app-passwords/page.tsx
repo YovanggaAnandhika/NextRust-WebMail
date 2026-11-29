@@ -1,16 +1,24 @@
 import { MailShell } from "@/components/layout/MailShell";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Server, KeyRound } from "lucide-react";
 
 export default function AppPasswordsPage() {
   return (
     <MailShell activeFolder="settings">
-      <div className="w-full space-y-5">
-        <div className="rounded-xl border border-subtle bg-surface px-5 py-4 shadow-sm">
-          <h1 className="text-xl font-bold text-primary">App Passwords & Klien Pihak Ketiga</h1>
-          <p className="text-xs text-secondary">
-            Gunakan konfigurasi di bawah ini untuk menghubungkan Thunderbird, Apple Mail, Outlook, atau aplikasi SMTP/IMAP lainnya.
-          </p>
-        </div>
+      <div className="w-full space-y-4">
+        <PageHeader
+          model={{
+            breadcrumbs: [
+              { label: "Webmail", href: "/inbox" },
+              { label: "Pengaturan", href: "/settings/app-passwords" },
+              { label: "App Passwords" },
+            ],
+            title: "App Passwords & Klien Pihak Ketiga",
+            description:
+              "Hubungkan Thunderbird, Apple Mail, Outlook, atau aplikasi SMTP/IMAP eksternal.",
+            backHref: "/inbox",
+          }}
+        />
 
         <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-subtle bg-surface p-5 shadow-sm">

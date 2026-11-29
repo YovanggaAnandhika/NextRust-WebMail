@@ -1,24 +1,39 @@
 import { MailShell } from "@/components/layout/MailShell";
-import { Users, Plus } from "lucide-react";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Users, Plus, Search } from "lucide-react";
 
 export default function ContactsPage() {
   return (
     <MailShell activeFolder="contacts">
-      <div className="w-full space-y-5">
-        <div className="flex w-full items-center justify-between rounded-xl border border-subtle bg-surface px-5 py-4 shadow-sm">
-          <div>
-            <h1 className="text-xl font-bold text-primary">Kontak & Buku Alamat</h1>
-            <p className="text-xs text-secondary">
-              Simpan alamat penerima dan grup distribusi email.
-            </p>
-          </div>
-          <button
-            type="button"
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition hover:opacity-90"
-          >
-            <Plus className="h-4 w-4" />
-            Tambah Kontak
-          </button>
+      <div className="w-full space-y-4">
+        <PageHeader
+          model={{
+            breadcrumbs: [
+              { label: "Webmail", href: "/inbox" },
+              { label: "Kontak" },
+            ],
+            title: "Kontak & Buku Alamat",
+            description: "Simpan alamat penerima dan grup distribusi email.",
+            backHref: "/inbox",
+          }}
+          actions={
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition hover:opacity-90"
+            >
+              <Plus className="h-4 w-4" />
+              Tambah Kontak
+            </button>
+          }
+        />
+
+        <div className="flex w-full items-center rounded-xl border border-subtle bg-surface px-4 py-3 shadow-sm">
+          <Search className="mr-2.5 h-4 w-4 text-secondary" />
+          <input
+            type="text"
+            placeholder="Cari nama atau email kontak..."
+            className="w-full bg-transparent text-sm text-primary outline-none placeholder:text-secondary"
+          />
         </div>
 
         <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-subtle bg-surface p-14 text-center shadow-sm">

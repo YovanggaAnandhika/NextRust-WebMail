@@ -1,4 +1,5 @@
 import { AdminShell } from "@/components/layout/AdminShell";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { fetchQueueJobs } from "@/lib/queries/admin";
 
 export default async function QueueMonitorPage() {
@@ -6,13 +7,18 @@ export default async function QueueMonitorPage() {
 
   return (
     <AdminShell activeMenu="queue">
-      <div className="w-full space-y-5">
-        <div className="rounded-xl border border-subtle bg-surface px-5 py-4 shadow-sm">
-          <h1 className="text-xl font-bold text-primary">Antrean SMTP Outbound</h1>
-          <p className="text-xs text-secondary">
-            Pantau status pengiriman email ke server MX tujuan ({data.total} job).
-          </p>
-        </div>
+      <div className="w-full space-y-4">
+        <PageHeader
+          model={{
+            breadcrumbs: [
+              { label: "Admin Console", href: "/apps/domains" },
+              { label: "Antrean SMTP Outbound" },
+            ],
+            title: "Antrean SMTP Outbound",
+            description: `Pantau status pengiriman email ke server MX tujuan (${data.total} job).`,
+            backHref: "/apps/domains",
+          }}
+        />
 
         <div className="w-full overflow-x-auto rounded-xl border border-subtle bg-surface shadow-sm">
           <table className="w-full text-left text-sm">

@@ -4,6 +4,7 @@ import { CheckCircle2, RefreshCw, XCircle } from "lucide-react";
 import { useMemo } from "react";
 import { DomainDetailModel, DomainItemData } from "@/lib/models/DomainModel";
 import { verifyDomainDnsAction } from "@/lib/actions/domains";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 interface DnsVerificationPanelProps {
   model: DomainDetailModel | { domain: DomainItemData };
@@ -20,25 +21,31 @@ export function DnsVerificationPanel({ model }: DnsVerificationPanelProps) {
   const { domain } = vm;
 
   return (
-    <div className="w-full space-y-5">
-      <div className="flex w-full flex-wrap items-center justify-between gap-4 rounded-xl border border-subtle bg-surface px-5 py-4 shadow-sm">
-        <div>
-          <h1 className="text-xl font-bold text-primary">{domain.name}</h1>
-          <p className="text-xs text-secondary">
-            Salin record di bawah ke Cloudflare DNS (pastikan Proxy status OFF / DNS Only untuk mail).
-          </p>
-        </div>
-
-        <form action={verifyDomainDnsAction.bind(null, domain.id)}>
-          <button
-            type="submit"
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition hover:opacity-90"
-          >
-            <RefreshCw className="h-4 w-4" />
-            Verifikasi DNS Live
-          </button>
-        </form>
-      </div>
+    <div className="w-full space-y-4">
+      <PageHeader
+        model={{
+          breadcrumbs: [
+            { label: "Admin Console", href: "/apps/domains" },
+            { label: "Domain & DNS", href: "/apps/domains" },
+            { label: domain.name },
+          ],
+          title: domain.name,
+          description:
+            "Salin record di bawah ke Cloudflare DNS (pastikan Proxy status OFF / DNS Only untuk mail).",
+          backHref: "/apps/domains",
+        }}
+        actions={
+          <form action={verifyDomainDnsAction.bind(null, domain.id)}>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition hover:opacity-90"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Verifikasi DNS Live
+            </button>
+          </form>
+        }
+      />
 
       <div className="w-full overflow-x-auto rounded-xl border border-subtle bg-surface shadow-sm">
         <table className="w-full text-left text-sm">

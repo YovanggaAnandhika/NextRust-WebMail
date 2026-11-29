@@ -1,4 +1,5 @@
 import { AdminShell } from "@/components/layout/AdminShell";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Key } from "lucide-react";
 
 const BUILTIN_ROLES = [
@@ -10,13 +11,19 @@ const BUILTIN_ROLES = [
 export default function AdminAccessPage() {
   return (
     <AdminShell activeMenu="access">
-      <div className="w-full space-y-5">
-        <div className="rounded-xl border border-subtle bg-surface px-5 py-4 shadow-sm">
-          <h1 className="text-xl font-bold text-primary">Peran & Izin (RBAC Wildcard)</h1>
-          <p className="text-xs text-secondary">
-            Evaluasi hak akses bertingkat berbasis pola wildcard (`*`, `sys.*`, `domain.*`, `mailbox.*`).
-          </p>
-        </div>
+      <div className="w-full space-y-4">
+        <PageHeader
+          model={{
+            breadcrumbs: [
+              { label: "Admin Console", href: "/apps/domains" },
+              { label: "Peran & Izin" },
+            ],
+            title: "Peran & Izin (RBAC Wildcard)",
+            description:
+              "Evaluasi hak akses bertingkat berbasis pola wildcard (*, sys.*, domain.*, mailbox.*).",
+            backHref: "/apps/domains",
+          }}
+        />
 
         <div className="w-full overflow-hidden rounded-xl border border-subtle bg-surface shadow-sm">
           <table className="w-full text-left text-sm">

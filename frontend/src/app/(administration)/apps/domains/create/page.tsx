@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AdminShell } from "@/components/layout/AdminShell";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { createDomainAction } from "@/lib/actions/domains";
 
 export default function CreateDomainPage() {
@@ -20,13 +21,20 @@ export default function CreateDomainPage() {
 
   return (
     <AdminShell activeMenu="domains">
-      <div className="w-full space-y-5">
-        <div className="rounded-xl border border-subtle bg-surface px-5 py-4 shadow-sm">
-          <h1 className="text-xl font-bold text-primary">Tambah Domain Mail Server</h1>
-          <p className="text-xs text-secondary">
-            Sistem akan otomatis membuat kunci DKIM RSA-2048 dan daftar record DNS Cloudflare.
-          </p>
-        </div>
+      <div className="w-full space-y-4">
+        <PageHeader
+          model={{
+            breadcrumbs: [
+              { label: "Admin Console", href: "/apps/domains" },
+              { label: "Domain & DNS", href: "/apps/domains" },
+              { label: "Tambah Domain" },
+            ],
+            title: "Tambah Domain Mail Server",
+            description:
+              "Sistem otomatis membuat kunci DKIM RSA-2048 dan daftar record DNS Cloudflare.",
+            backHref: "/apps/domains",
+          }}
+        />
 
         <form
           action={handleSubmit}

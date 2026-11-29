@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Clock, Plus } from "lucide-react";
-import { useMemo } from "react";
+import { CheckCircle2, Clock, Plus, Search } from "lucide-react";
+import { useMemo, useState } from "react";
 import { DomainItemData, DomainListModel } from "@/lib/models/DomainModel";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 interface DomainTableProps {
   model: DomainListModel | { items: DomainItemData[]; total: number };
@@ -19,23 +20,44 @@ export function DomainTable({ model }: DomainTableProps) {
     [model],
   );
   const router = useRouter();
+  const [query, setQuery] = useState("");
+
+  const filtered = query.trim()
+    ? vm.items.filter((d) => d.name.toLowerCase().includes(query.toLowerCase()))
+    : vm.items;
 
   return (
-    <div className="w-full space-y-5">
-      <div className="flex w-full flex-wrap items-center justify-between gap-4 rounded-xl border border-subtle bg-surface px-5 py-4 shadow-sm">
-        <div>
-          <h1 className="text-xl font-bold text-primary">Domain & DNS Cloudflare</h1>
-          <p className="text-xs text-secondary">
-            Kelola domain mail server, record MX/SPF/DKIM/DMARC, dan verifikasi DNS.
-          </p>
-        </div>
-        <Link
-          href="/apps/domains/create"
-          className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition hover:opacity-90"
-        >
-          <Plus className="h-4 w-4" />
-          Tambah Domain
-        </Link>
+    <div className="w-full space-y-4">
+      <PageHeader
+        model={{
+          breadcrumbs: [
+            { label: "Admin Console", href: "/apps/domains" },
+            { label: "Domain & DNS Cloudflare" },
+          ],
+          title: "Domain & DNS Cloudflare",
+          description: "Kelola domain mail server, record MX/SPF/DKIM/DMARC, dan verifikasi DNS.",
+          backHref: "/inbox",
+        }}
+        actions={
+          <Link
+            href="/apps/domains/create"
+            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition hover:opacity-90"
+          >
+            <Plus className="h-4 w-4" />
+            Tambah Domain
+          </Link>
+        }
+      />
+
+      <div className="flex w-full items-center rounded-xl border border-subtle bg-surface px-4 py-3 shadow-sm">
+        <Search className="mr-2.5 h-4 w-4 text-secondary" />
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Cari nama domain..."
+          className="w-full bg-transparent text-sm text-primary outline-none placeholder:text-secondary"
+        />
       </div>
 
       <div className="w-full overflow-hidden rounded-xl border border-subtle bg-surface shadow-sm">
@@ -48,14 +70,14 @@ export function DomainTable({ model }: DomainTableProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-subtle">
-            {vm.items.length === 0 ? (
+            {filtered.length === 0 ? (
               <tr>
                 <td colSpan={3} className="px-5 py-10 text-center text-secondary">
                   Belum ada domain terdaftar.
                 </td>
               </tr>
             ) : (
-              vm.items.map((d) => (
+              filtered.map((d) => (
                 <tr
                   key={d.id}
                   onClick={() => router.push(`/apps/domains/${d.id}`)}
