@@ -8,7 +8,7 @@ import {
   ReplyAll,
   Forward,
   Trash2,
-  MailOpen,
+  Mail,
   Archive,
   AlertOctagon,
   ShieldCheck,
@@ -80,7 +80,7 @@ export function ThreadView({ model, mailboxId }: ThreadViewProps) {
           <button
             type="button"
             onClick={() =>
-              updateThreadFlagsAction({ threadId: model.id, moveToFolderSlug: "sent" })
+              updateThreadFlagsAction({ threadId: model.id, moveToFolderSlug: "archive" })
             }
             title="Arsipkan"
             className="flex h-9 w-9 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
@@ -110,11 +110,11 @@ export function ThreadView({ model, mailboxId }: ThreadViewProps) {
           <div className="mx-1 h-5 w-px bg-subtle" />
           <button
             type="button"
-            onClick={() => updateThreadFlagsAction({ threadId: model.id, markRead: true })}
-            title="Tandai sudah dibaca"
+            onClick={() => updateThreadFlagsAction({ threadId: model.id, markUnread: true })}
+            title="Tandai belum dibaca"
             className="flex h-9 w-9 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
           >
-            <MailOpen className="h-4 w-4" strokeWidth={1.75} />
+            <Mail className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
 

@@ -82,14 +82,14 @@ export function NavbarUserMenu({
             </Link>
 
             <Link
-              href="/settings/app-passwords"
+              href="/settings/general"
               onClick={() => setOpen(false)}
               className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-primary transition hover:bg-elevated"
             >
               <Settings className="h-4 w-4 text-secondary" />
               <div>
-                <div className="font-medium">Pengaturan Akun</div>
-                <div className="text-[11px] text-secondary">Tanda tangan & keamanan</div>
+                <div className="font-medium">Pengaturan Webmail</div>
+                <div className="text-[11px] text-secondary">Tanda tangan, label &amp; IMAP</div>
               </div>
             </Link>
 

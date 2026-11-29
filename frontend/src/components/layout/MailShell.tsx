@@ -12,9 +12,13 @@ import {
   Users,
   Bell,
   Clock,
+  Tag,
+  Archive,
 } from "lucide-react";
 import { AppShellFrame, ShellNavGroup } from "@/components/layout/AppShellFrame";
 import { RealtimeInboxListener } from "@/components/mail/RealtimeInboxListener";
+import { fetchActiveMailbox } from "@/lib/queries/mail";
+import { fetchFolders } from "@/lib/queries/settings";
 
 interface MailShellProps {
   activeFolder: string;
@@ -66,6 +70,13 @@ const MAIL_GROUPS: ShellNavGroup[] = [
     title: "Filter & Kontak",
     items: [
       {
+        key: "all",
+        label: "Semua Email",
+        desc: "Semua pesan & arsip",
+        href: "/all",
+        icon: <Archive className="h-4 w-4" strokeWidth={1.75} />,
+      },
+      {
         key: "spam",
         label: "Spam",
         desc: "Pesan mencurigakan",
@@ -90,7 +101,28 @@ const MAIL_GROUPS: ShellNavGroup[] = [
   },
 ];
 
-export function MailShell({ activeFolder, children }: MailShellProps) {
+export async function MailShell({ activeFolder, children }: MailShellProps) {
+  const mailbox = await fetchActiveMailbox();
+  const folders = mailbox ? await fetchFolders(mailbox.id) : [];
+  const customLabels = folders.filter((f) => !f.systemRole);
+
+  const groups: ShellNavGroup[] =
+    customLabels.length > 0
+      ? [
+          ...MAIL_GROUPS,
+          {
+            title: "Label",
+            items: customLabels.map((lbl) => ({
+              key: `label:${lbl.slug}`,
+              label: lbl.name,
+              desc: "Label kustom",
+              href: `/label/${lbl.slug}`,
+              icon: <Tag className="h-4 w-4" strokeWidth={1.75} />,
+            })),
+          },
+        ]
+      : MAIL_GROUPS;
+
   return (
     <AppShellFrame
       mode="mail"
@@ -99,7 +131,7 @@ export function MailShell({ activeFolder, children }: MailShellProps) {
       brandHref="/inbox"
       brandIcon={<Mail className="h-4 w-4" strokeWidth={1.75} />}
       activeKey={activeFolder}
-      groups={MAIL_GROUPS}
+      groups={groups}
       navbarSearch
       navbarExtra={
         <Link

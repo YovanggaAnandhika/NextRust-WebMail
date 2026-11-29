@@ -7,9 +7,6 @@ import {
   Inbox,
   CheckSquare,
   Square,
-  MailOpen,
-  Archive,
-  Trash2,
   Users,
   Bell,
   Mail,
@@ -21,6 +18,7 @@ import { ThreadListModel, ThreadListParams } from "@/lib/models/ThreadModel";
 import { PaginationModel } from "@/lib/models/PaginationModel";
 import { ThreadRow } from "@/components/mail/ThreadRow";
 import { FolderIcon } from "@/components/mail/FolderIcon";
+import { ThreadBulkToolbar } from "@/components/mail/ThreadBulkToolbar";
 import { bulkUpdateThreadFlagsAction } from "@/lib/actions/thread";
 
 interface ThreadListProps {
@@ -69,10 +67,17 @@ export function ThreadList({ model }: ThreadListProps) {
 
   const allSelected = visible.length > 0 && selectedIds.length === visible.length;
 
-  const handleBulk = async (opts: { markRead?: boolean; moveToFolderSlug?: string }) => {
+  const handleBulk = async (opts: {
+    markRead?: boolean;
+    markUnread?: boolean;
+    toggleStar?: boolean;
+    moveToFolderSlug?: string;
+  }) => {
     await bulkUpdateThreadFlagsAction({
       threadIds: selectedIds,
       markRead: opts.markRead,
+      markUnread: opts.markUnread,
+      toggleStar: opts.toggleStar,
       moveToFolderSlug: opts.moveToFolderSlug,
     });
     setSelectedIds([]);
@@ -114,35 +119,7 @@ export function ThreadList({ model }: ThreadListProps) {
             <RefreshCw className="h-4 w-4" strokeWidth={1.75} />
           </Link>
 
-          {selectedIds.length > 0 && (
-            <div className="ml-1 flex items-center gap-1 border-l border-subtle pl-2">
-              <span className="px-1 text-xs font-semibold text-accent">{selectedIds.length}</span>
-              <button
-                type="button"
-                onClick={() => handleBulk({ markRead: true })}
-                title="Tandai sudah dibaca"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary"
-              >
-                <MailOpen className="h-4 w-4" strokeWidth={1.75} />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleBulk({ moveToFolderSlug: "sent" })}
-                title="Arsipkan"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary"
-              >
-                <Archive className="h-4 w-4" strokeWidth={1.75} />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleBulk({ moveToFolderSlug: "trash" })}
-                title="Pindahkan ke Sampah"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-danger hover:bg-danger-soft"
-              >
-                <Trash2 className="h-4 w-4" strokeWidth={1.75} />
-              </button>
-            </div>
-          )}
+          <ThreadBulkToolbar selectedCount={selectedIds.length} onAction={handleBulk} />
         </div>
 
         <div className="flex flex-wrap items-center gap-3">

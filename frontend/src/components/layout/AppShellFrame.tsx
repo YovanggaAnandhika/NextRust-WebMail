@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu, Search, SlidersHorizontal } from "lucide-react";
+import { Menu, Search, Settings, SlidersHorizontal } from "lucide-react";
 import { ThemeToggle } from "@/contexts/ThemeProvider";
 import { NavbarUserMenu } from "@/components/layout/NavbarUserMenu";
 
@@ -114,6 +114,16 @@ export function AppShellFrame({
 
         <div className="flex items-center gap-2.5">
           {navbarExtra}
+          {mode === "mail" && (
+            <Link
+              href="/settings/general"
+              title="Pengaturan"
+              aria-label="Pengaturan"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-subtle bg-elevated text-secondary transition hover:bg-muted hover:text-primary active:scale-95"
+            >
+              <Settings className="h-4 w-4" strokeWidth={1.75} />
+            </Link>
+          )}
           <ThemeToggle />
           <NavbarUserMenu mode={mode} />
         </div>
