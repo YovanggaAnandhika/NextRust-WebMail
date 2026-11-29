@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   Star,
-  Search,
   RefreshCw,
   Inbox,
   CheckSquare,
@@ -15,11 +13,12 @@ import {
   Users,
   Bell,
   Mail,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ThreadListModel, ThreadListParams } from "@/lib/models/ThreadModel";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { PaginationBar } from "@/components/ui/PaginationBar";
+import { PaginationModel } from "@/lib/models/PaginationModel";
 import { ThreadRow } from "@/components/mail/ThreadRow";
 import { FolderIcon } from "@/components/mail/FolderIcon";
 import { bulkUpdateThreadFlagsAction } from "@/lib/actions/thread";
@@ -39,8 +38,17 @@ export function ThreadList({ model }: ThreadListProps) {
     () => (model instanceof ThreadListModel ? model : new ThreadListModel(model)),
     [model],
   );
-  const router = useRouter();
-  const [query, setQuery] = useState(vm.searchQuery);
+  const pager = useMemo(
+    () =>
+      new PaginationModel({
+        page: vm.page,
+        perPage: vm.perPage,
+        total: vm.total,
+        basePath: `/${vm.folderSlug}`,
+      }),
+    [vm.page, vm.perPage, vm.total, vm.folderSlug],
+  );
+
   const [filterMode, setFilterMode] = useState<"all" | "unread" | "starred">("all");
   const [categoryTab, setCategoryTab] = useState("primary");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -54,21 +62,12 @@ export function ThreadList({ model }: ThreadListProps) {
   const visible = vm.items.filter((item) => {
     if (filterMode === "unread" && item.unreadCount === 0) return false;
     if (filterMode === "starred" && !item.isStarred) return false;
-    if (!query.trim()) return true;
-    const q = query.toLowerCase();
+    if (!vm.searchQuery.trim()) return true;
+    const q = vm.searchQuery.toLowerCase();
     return item.subject.toLowerCase().includes(q) || item.snippet.toLowerCase().includes(q);
   });
 
   const allSelected = visible.length > 0 && selectedIds.length === visible.length;
-
-  const handleServerSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const params = new URLSearchParams();
-    if (query.trim()) params.set("q", query.trim());
-    if (filterMode !== "all") params.set("filter", filterMode);
-    const qs = params.toString();
-    router.push(qs ? `/${vm.folderSlug}?${qs}` : `/${vm.folderSlug}`);
-  };
 
   const handleBulk = async (opts: { markRead?: boolean; moveToFolderSlug?: string }) => {
     await bulkUpdateThreadFlagsAction({
@@ -88,186 +87,177 @@ export function ThreadList({ model }: ThreadListProps) {
   ];
 
   return (
-    <div className="w-full">
-      <PageHeader
-        model={{
-          breadcrumbs: [{ label: "Webmail", href: "/inbox" }, { label: vm.folderTitle }],
-          title: vm.folderTitle,
-          description: `${vm.total} percakapan • Sinkronisasi gRPC & IMAP aktif`,
-          backHref: "/inbox",
-        }}
-        actions={
+    <div className="glass-panel w-full overflow-hidden rounded-none border-x-0 border-t-0 shadow-none">
+      {/* Compact Gmail Top Action Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-subtle px-4 py-2">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setSelectedIds(allSelected ? [] : visible.map((v) => v.id))}
+            title="Pilih Semua"
+            aria-label="Pilih Semua"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
+          >
+            {allSelected ? (
+              <CheckSquare className="h-4 w-4 text-accent" strokeWidth={1.75} />
+            ) : (
+              <Square className="h-4 w-4" strokeWidth={1.75} />
+            )}
+          </button>
+
           <Link
             href={`/${vm.folderSlug}`}
             title="Muat ulang"
             aria-label="Muat ulang"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-subtle bg-surface text-secondary hover:bg-elevated hover:text-primary active:scale-95"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
           >
             <RefreshCw className="h-4 w-4" strokeWidth={1.75} />
           </Link>
-        }
-      />
 
-      <form
-        onSubmit={handleServerSearch}
-        className="flex w-full flex-wrap items-center justify-between gap-3 border-b border-subtle px-6 py-3"
-      >
-        <div className="flex min-w-[260px] max-w-md flex-1 items-center rounded-xl border border-subtle bg-surface px-3.5 py-2 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
-          <Search className="mr-2.5 h-4 w-4 text-secondary" strokeWidth={1.75} />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari subjek, pengirim, atau isi pesan (Enter)..."
-            className="w-full bg-transparent text-sm text-primary outline-none placeholder:text-secondary"
-          />
+          {selectedIds.length > 0 && (
+            <div className="ml-1 flex items-center gap-1 border-l border-subtle pl-2">
+              <span className="px-1 text-xs font-semibold text-accent">{selectedIds.length}</span>
+              <button
+                type="button"
+                onClick={() => handleBulk({ markRead: true })}
+                title="Tandai sudah dibaca"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary"
+              >
+                <MailOpen className="h-4 w-4" strokeWidth={1.75} />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleBulk({ moveToFolderSlug: "sent" })}
+                title="Arsipkan"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary"
+              >
+                <Archive className="h-4 w-4" strokeWidth={1.75} />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleBulk({ moveToFolderSlug: "trash" })}
+                title="Pindahkan ke Sampah"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-danger hover:bg-danger-soft"
+              >
+                <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+              </button>
+            </div>
+          )}
         </div>
 
-        <div className="glass-panel inline-flex items-center gap-1 rounded-xl p-1">
-          {filterChips.map((chip) => {
-            const Icon = chip.icon;
-            const active = filterMode === chip.id;
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex items-center gap-1 rounded-xl border border-subtle bg-elevated p-0.5">
+            {filterChips.map((chip) => {
+              const Icon = chip.icon;
+              const active = filterMode === chip.id;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => setFilterMode(chip.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium ${
+                    active ? "glass-active text-accent" : "text-secondary hover:text-primary"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <span>{chip.label}</span>
+                  <span className="rounded bg-muted px-1 text-[10px] font-semibold">
+                    {chip.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {vm.total > 0 && (
+            <div className="flex items-center gap-1 text-xs text-secondary">
+              <span className="mr-1">
+                {pager.startItem}–{pager.endItem} dari {pager.total}
+              </span>
+              {pager.page > 1 ? (
+                <Link
+                  href={pager.pageHref(pager.page - 1)}
+                  title="Sebelumnya"
+                  className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-elevated hover:text-primary"
+                >
+                  <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
+                </Link>
+              ) : (
+                <span className="flex h-8 w-8 items-center justify-center rounded-full opacity-35">
+                  <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
+                </span>
+              )}
+              {pager.page < pager.totalPages ? (
+                <Link
+                  href={pager.pageHref(pager.page + 1)}
+                  title="Berikutnya"
+                  className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-elevated hover:text-primary"
+                >
+                  <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
+                </Link>
+              ) : (
+                <span className="flex h-8 w-8 items-center justify-center rounded-full opacity-35">
+                  <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Category Tabs (Inbox only) */}
+      {isInbox && (
+        <div className="flex items-center gap-1.5 border-b border-subtle px-4 py-2">
+          {INBOX_TABS.map((tab) => {
+            const Icon = tab.icon;
+            const active = categoryTab === tab.id;
             return (
               <button
-                key={chip.id}
+                key={tab.id}
                 type="button"
-                onClick={() => setFilterMode(chip.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 ${
+                onClick={() => setCategoryTab(tab.id)}
+                className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold ${
                   active
                     ? "glass-active text-accent"
                     : "border border-transparent text-secondary hover:bg-elevated/70 hover:text-primary"
                 }`}
               >
-                <Icon className={`h-3.5 w-3.5 ${active ? "text-accent" : ""}`} strokeWidth={1.75} />
-                <span>{chip.label}</span>
-                <span
-                  className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
-                    active ? "bg-accent-soft text-accent" : "bg-muted text-secondary"
-                  }`}
-                >
-                  {chip.count}
-                </span>
+                <Icon className="h-4 w-4" strokeWidth={1.75} />
+                <span>{tab.label}</span>
               </button>
             );
           })}
         </div>
-      </form>
+      )}
 
-      <div className="glass-panel w-full overflow-hidden rounded-none border-x-0 border-t-0 shadow-none">
-        <div className="flex flex-wrap items-center justify-between border-b border-subtle px-3 py-2">
-          {isInbox ? (
-            <div className="flex items-center gap-1.5">
-              {INBOX_TABS.map((tab) => {
-                const Icon = tab.icon;
-                const active = categoryTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setCategoryTab(tab.id)}
-                    className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${
-                      active
-                        ? "glass-active text-accent"
-                        : "border border-transparent text-secondary hover:bg-elevated/70 hover:text-primary"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" strokeWidth={1.75} />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 px-2 py-2 text-xs font-medium text-secondary">
-              <FolderIcon slug={vm.folderSlug} className="h-4 w-4" />
-              <span>Daftar {vm.folderTitle}</span>
-            </div>
-          )}
-
-          <div className="flex items-center gap-1 py-1">
-            <button
-              type="button"
-              onClick={() => setSelectedIds(allSelected ? [] : visible.map((v) => v.id))}
-              title="Pilih Semua"
-              aria-label="Pilih Semua"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
-            >
-              {allSelected ? (
-                <CheckSquare className="h-4 w-4 text-accent" strokeWidth={1.75} />
-              ) : (
-                <Square className="h-4 w-4" strokeWidth={1.75} />
-              )}
-            </button>
-            {selectedIds.length > 0 && (
-              <>
-                <span className="px-1.5 text-xs font-medium text-accent">{selectedIds.length}</span>
-                <button
-                  type="button"
-                  onClick={() => handleBulk({ markRead: true })}
-                  title="Tandai sudah dibaca"
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary"
-                >
-                  <MailOpen className="h-4 w-4" strokeWidth={1.75} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleBulk({ moveToFolderSlug: "sent" })}
-                  title="Arsipkan"
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary"
-                >
-                  <Archive className="h-4 w-4" strokeWidth={1.75} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleBulk({ moveToFolderSlug: "trash" })}
-                  title="Pindahkan ke Sampah"
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-danger hover:bg-danger-soft"
-                >
-                  <Trash2 className="h-4 w-4" strokeWidth={1.75} />
-                </button>
-              </>
-            )}
+      {visible.length === 0 ? (
+        <div className="flex flex-col items-center justify-center gap-3 p-16 text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent">
+            <FolderIcon slug={vm.folderSlug} className="h-6 w-6" />
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-primary">Tidak ada email di {vm.folderTitle}</p>
+            <p className="mt-1 max-w-xs text-xs text-secondary">
+              Pesan yang sesuai dengan folder ini akan tampil secara otomatis.
+            </p>
           </div>
         </div>
-
-        {visible.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-3 p-16 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent">
-              <FolderIcon slug={vm.folderSlug} className="h-6 w-6" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-primary">Tidak ada email di {vm.folderTitle}</p>
-              <p className="mt-1 max-w-xs text-xs text-secondary">
-                Pesan yang sesuai dengan folder ini akan tampil secara otomatis.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <ul className="divide-y divide-subtle">
-            {visible.map((item) => (
-              <ThreadRow
-                key={item.id}
-                item={item}
-                checked={selectedIds.includes(item.id)}
-                onToggle={(id) =>
-                  setSelectedIds((prev) =>
-                    prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-                  )
-                }
-              />
-            ))}
-          </ul>
-        )}
-
-        <PaginationBar
-          model={{
-            page: vm.page,
-            perPage: vm.perPage,
-            total: vm.total,
-            basePath: `/${vm.folderSlug}`,
-          }}
-        />
-      </div>
+      ) : (
+        <ul className="divide-y divide-subtle">
+          {visible.map((item) => (
+            <ThreadRow
+              key={item.id}
+              item={item}
+              checked={selectedIds.includes(item.id)}
+              onToggle={(id) =>
+                setSelectedIds((prev) =>
+                  prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+                )
+              }
+            />
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

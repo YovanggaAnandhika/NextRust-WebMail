@@ -4,64 +4,65 @@
 
 :root {
   color-scheme: light;
-  --bg-app: #eef2f9;
-  --bg-app-glow: radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.14), transparent 42%),
-    radial-gradient(circle at 88% 18%, rgba(99, 102, 241, 0.12), transparent 40%),
-    radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.08), transparent 45%);
-  --bg-surface: rgba(255, 255, 255, 0.72);
-  --bg-elevated: rgba(241, 245, 249, 0.65);
-  --bg-muted: rgba(226, 232, 240, 0.72);
-  --border-subtle: rgba(148, 163, 184, 0.28);
-  --glass-border: rgba(255, 255, 255, 0.72);
+  --bg-app: #f4f4f6;
+  --bg-app-glow: radial-gradient(circle at 12% 10%, rgba(0, 0, 0, 0.03), transparent 45%),
+    radial-gradient(circle at 88% 18%, rgba(0, 0, 0, 0.025), transparent 42%);
+  --bg-surface: rgba(255, 255, 255, 0.76);
+  --bg-elevated: rgba(244, 244, 246, 0.72);
+  --bg-muted: rgba(228, 228, 231, 0.78);
+  --border-subtle: rgba(24, 24, 27, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.8);
   --glass-sheen: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.48) 0%,
-    rgba(255, 255, 255, 0.08) 45%,
-    rgba(255, 255, 255, 0.24) 100%
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.08) 48%,
+    rgba(255, 255, 255, 0.25) 100%
   );
-  --glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  --text-primary: #0f172a;
-  --text-secondary: #64748b;
-  --accent-primary: #2563eb;
-  --accent-soft: rgba(37, 99, 235, 0.12);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-active-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --text-primary: #09090b;
+  --text-secondary: #71717a;
+  --accent-primary: #111113;
+  --accent-soft: rgba(17, 17, 19, 0.08);
   --accent-foreground: #ffffff;
   --danger: #dc2626;
-  --danger-soft: rgba(220, 38, 38, 0.12);
+  --danger-soft: rgba(220, 38, 38, 0.1);
   --success: #059669;
-  --success-soft: rgba(5, 150, 105, 0.12);
+  --success-soft: rgba(5, 150, 105, 0.1);
   --warning: #d97706;
-  --warning-soft: rgba(217, 119, 6, 0.12);
+  --warning-soft: rgba(217, 119, 6, 0.1);
 }
 
 :root.dark {
   color-scheme: dark;
-  --bg-app: #070b14;
-  --bg-app-glow: radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.16), transparent 42%),
-    radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.14), transparent 40%),
-    radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.09), transparent 45%);
-  --bg-surface: rgba(15, 23, 42, 0.66);
-  --bg-elevated: rgba(30, 41, 59, 0.56);
-  --bg-muted: rgba(51, 65, 85, 0.55);
-  --border-subtle: rgba(148, 163, 184, 0.16);
-  --glass-border: rgba(255, 255, 255, 0.14);
+  --bg-app: #08080a;
+  --bg-app-glow: radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.045), transparent 44%),
+    radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.035), transparent 42%),
+    radial-gradient(circle at 50% 90%, rgba(255, 255, 255, 0.025), transparent 45%);
+  --bg-surface: rgba(18, 18, 21, 0.74);
+  --bg-elevated: rgba(28, 28, 33, 0.68);
+  --bg-muted: rgba(44, 44, 51, 0.68);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --glass-border: rgba(255, 255, 255, 0.12);
   --glass-sheen: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.11) 0%,
-    rgba(255, 255, 255, 0.02) 48%,
-    rgba(255, 255, 255, 0.06) 100%
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.015) 48%,
+    rgba(255, 255, 255, 0.05) 100%
   );
-  --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --accent-primary: #3b82f6;
-  --accent-soft: rgba(59, 130, 246, 0.18);
-  --accent-foreground: #ffffff;
+  --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --glass-active-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --accent-primary: #ffffff;
+  --accent-soft: rgba(255, 255, 255, 0.11);
+  --accent-foreground: #09090b;
   --danger: #f87171;
-  --danger-soft: rgba(248, 113, 113, 0.16);
+  --danger-soft: rgba(248, 113, 113, 0.15);
   --success: #34d399;
-  --success-soft: rgba(52, 211, 153, 0.16);
+  --success-soft: rgba(52, 211, 153, 0.15);
   --warning: #fbbf24;
-  --warning-soft: rgba(251, 191, 36, 0.16);
+  --warning-soft: rgba(251, 191, 36, 0.15);
 }
 
 body {
@@ -75,8 +76,8 @@ body {
 .glass-panel {
   background-color: var(--bg-surface);
   background-image: var(--glass-sheen);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
 }
@@ -84,8 +85,8 @@ body {
 .glass-navbar {
   background-color: var(--bg-surface);
   background-image: var(--glass-sheen);
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
   border-bottom: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
 }
@@ -94,14 +95,14 @@ body {
   background-color: var(--accent-soft);
   background-image: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(255, 255, 255, 0.04) 55%,
-    rgba(255, 255, 255, 0.12) 100%
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.03) 55%,
+    rgba(255, 255, 255, 0.1) 100%
   );
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
   border: 1px solid var(--glass-border);
-  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: var(--glass-active-shadow);
 }
 
 a,
