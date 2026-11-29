@@ -92,7 +92,7 @@ export function ThreadList({ model }: ThreadListProps) {
   ];
 
   return (
-    <div className="glass-panel w-full overflow-hidden rounded-none border-x-0 border-t-0 shadow-none">
+    <div className="glass-panel flex min-h-full w-full flex-1 flex-col overflow-hidden rounded-none border-x-0 border-t-0 shadow-none">
       {/* Compact Gmail Top Action Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-subtle px-4 py-2">
         <div className="flex items-center gap-1.5">
@@ -208,7 +208,7 @@ export function ThreadList({ model }: ThreadListProps) {
       )}
 
       {visible.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 p-16 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-16 text-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent">
             <FolderIcon slug={vm.folderSlug} className="h-6 w-6" />
           </div>

@@ -198,7 +198,15 @@ export function AppShellFrame({
           {!collapsed && footer}
         </aside>
 
-        <main className="h-full flex-1 w-full overflow-y-auto overflow-x-hidden">{children}</main>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <main className="flex min-h-0 flex-1 w-full flex-col overflow-y-auto overflow-x-hidden">
+            {children}
+          </main>
+          <footer className="glass-navbar z-20 flex shrink-0 items-center justify-between border-t border-subtle px-6 py-2.5 text-[11px] text-secondary">
+            <span>DKAMAIL Enterprise Mail Server • SMTP/IMAP + Pure gRPC</span>
+            <span>&copy; {new Date().getFullYear()} DKA</span>
+          </footer>
+        </div>
       </div>
     </div>
   );
