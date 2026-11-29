@@ -186,7 +186,7 @@ export function RichMailEditor({
               title="Pratinjau Email HTML"
               sandbox=""
               srcDoc={`<!doctype html><html><body style="margin:0;padding:12px;font-family:system-ui,sans-serif;font-size:14px;color:#0f172a;">${rawHtml}</body></html>`}
-              className="min-h-[210px] w-full rounded-lg border-0 bg-white"
+              className="min-h-[210px] w-full rounded-lg border-0 bg-surface"
             />
           ) : (
             <p className="p-2 text-xs text-secondary">Belum ada konten untuk dipratinjau.</p>

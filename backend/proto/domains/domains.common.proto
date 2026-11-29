@@ -42,3 +42,12 @@ message ListDomainsResponse {
 message VerifyDomainDnsRequest {
   string domain_id = 1;
 }
+
+message SyncCloudflareDnsRequest {
+  string domain_id = 1;
+  string api_token = 2;
+}
+
+message SyncCloudflareDnsResponse {
+  int32 synced_count = 1;
+}

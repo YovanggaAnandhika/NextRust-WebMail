@@ -24,10 +24,8 @@ import { useMemo, useState } from "react";
 import { ThreadListModel, ThreadListParams } from "@/lib/models/ThreadModel";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PaginationBar } from "@/components/ui/PaginationBar";
-import {
-  bulkUpdateThreadFlagsAction,
-  updateThreadFlagsAction,
-} from "@/lib/actions/thread";
+import { ThreadRow } from "@/components/mail/ThreadRow";
+import { bulkUpdateThreadFlagsAction } from "@/lib/actions/thread";
 
 interface ThreadListProps {
   model: ThreadListModel | ThreadListParams;
@@ -58,25 +56,6 @@ function FolderIcon({ slug, className }: { slug: string; className: string }) {
   }
 }
 
-function getFolderIconType(slug: string) {
-  switch (slug) {
-    case "outbox":
-      return Clock;
-    case "sent":
-      return Send;
-    case "drafts":
-      return FileText;
-    case "spam":
-      return AlertOctagon;
-    case "trash":
-      return Trash2;
-    case "starred":
-      return Star;
-    default:
-      return Inbox;
-  }
-}
-
 export function ThreadList({ model }: ThreadListProps) {
   const vm = useMemo(
     () => (model instanceof ThreadListModel ? model : new ThreadListModel(model)),
@@ -87,6 +66,22 @@ export function ThreadList({ model }: ThreadListProps) {
   const [filterMode, setFilterMode] = useState<"all" | "unread" | "starred">("all");
   const [categoryTab, setCategoryTab] = useState("primary");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  const isInbox = vm.folderSlug === "inbox";
+  const supportsUnreadFilter = vm.folderSlug === "inbox" || vm.folderSlug === "starred";
+
+  const unreadCount = vm.items.filter((i) => i.unreadCount > 0).length;
+  const starredCount = vm.items.filter((i) => i.isStarred).length;
+
+  const visible = vm.items.filter((item) => {
+    if (filterMode === "unread" && item.unreadCount === 0) return false;
+    if (filterMode === "starred" && !item.isStarred) return false;
+    if (!query.trim()) return true;
+    const q = query.toLowerCase();
+    return item.subject.toLowerCase().includes(q) || item.snippet.toLowerCase().includes(q);
+  });
+
+  const allSelected = visible.length > 0 && selectedIds.length === visible.length;
 
   const handleServerSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,34 +101,8 @@ export function ThreadList({ model }: ThreadListProps) {
     setSelectedIds([]);
   };
 
-  const isInbox = vm.folderSlug === "inbox";
-  const supportsUnreadFilter = vm.folderSlug === "inbox" || vm.folderSlug === "starred";
-
-  const unreadCount = vm.items.filter((i) => i.unreadCount > 0).length;
-  const starredCount = vm.items.filter((i) => i.isStarred).length;
-
-  const visible = vm.items.filter((item) => {
-    if (filterMode === "unread" && item.unreadCount === 0) return false;
-    if (filterMode === "starred" && !item.isStarred) return false;
-    if (!query.trim()) return true;
-    const q = query.toLowerCase();
-    return item.subject.toLowerCase().includes(q) || item.snippet.toLowerCase().includes(q);
-  });
-
-  const allSelected = visible.length > 0 && selectedIds.length === visible.length;
-
-  const toggleSelectAll = () => {
-    setSelectedIds(allSelected ? [] : visible.map((v) => v.id));
-  };
-
-  const toggleItem = (id: string) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
-  };
-
   const filterChips = [
-    { id: "all" as const, label: "Semua", count: vm.items.length, icon: getFolderIconType(vm.folderSlug) },
+    { id: "all" as const, label: "Semua", count: vm.items.length, icon: Inbox },
     ...(supportsUnreadFilter
       ? [{ id: "unread" as const, label: "Belum Dibaca", count: unreadCount, icon: Mail }]
       : []),
@@ -144,10 +113,7 @@ export function ThreadList({ model }: ThreadListProps) {
     <div className="w-full space-y-4">
       <PageHeader
         model={{
-          breadcrumbs: [
-            { label: "Webmail", href: "/inbox" },
-            { label: vm.folderTitle },
-          ],
+          breadcrumbs: [{ label: "Webmail", href: "/inbox" }, { label: vm.folderTitle }],
           title: vm.folderTitle,
           description: `${vm.total} percakapan • Sinkronisasi gRPC & IMAP aktif`,
           backHref: "/inbox",
@@ -164,7 +130,6 @@ export function ThreadList({ model }: ThreadListProps) {
         }
       />
 
-      {/* Search & Segmented Filter Control */}
       <form
         onSubmit={handleServerSearch}
         className="flex w-full flex-wrap items-center justify-between gap-3"
@@ -210,7 +175,6 @@ export function ThreadList({ model }: ThreadListProps) {
         </div>
       </form>
 
-      {/* Thread Container */}
       <div className="glass-panel w-full overflow-hidden rounded-2xl">
         <div className="flex flex-wrap items-center justify-between border-b border-subtle px-3 py-2">
           {isInbox ? (
@@ -236,16 +200,16 @@ export function ThreadList({ model }: ThreadListProps) {
               })}
             </div>
           ) : (
-            <div className="flex items-center gap-2 px-2 py-3 text-xs font-medium text-secondary">
+            <div className="flex items-center gap-2 px-2 py-2 text-xs font-medium text-secondary">
               <FolderIcon slug={vm.folderSlug} className="h-4 w-4" />
               <span>Daftar {vm.folderTitle}</span>
             </div>
           )}
 
-          <div className="flex items-center gap-1 py-2">
+          <div className="flex items-center gap-1 py-1">
             <button
               type="button"
-              onClick={toggleSelectAll}
+              onClick={() => setSelectedIds(allSelected ? [] : visible.map((v) => v.id))}
               title="Pilih Semua"
               aria-label="Pilih Semua"
               className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
@@ -258,15 +222,12 @@ export function ThreadList({ model }: ThreadListProps) {
             </button>
             {selectedIds.length > 0 && (
               <>
-                <span className="px-1.5 text-xs font-medium text-accent">
-                  {selectedIds.length}
-                </span>
+                <span className="px-1.5 text-xs font-medium text-accent">{selectedIds.length}</span>
                 <button
                   type="button"
                   onClick={() => handleBulk({ markRead: true })}
                   title="Tandai sudah dibaca"
-                  aria-label="Tandai sudah dibaca"
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary"
                 >
                   <MailOpen className="h-4 w-4" strokeWidth={1.75} />
                 </button>
@@ -274,8 +235,7 @@ export function ThreadList({ model }: ThreadListProps) {
                   type="button"
                   onClick={() => handleBulk({ moveToFolderSlug: "sent" })}
                   title="Arsipkan"
-                  aria-label="Arsipkan"
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary"
                 >
                   <Archive className="h-4 w-4" strokeWidth={1.75} />
                 </button>
@@ -283,8 +243,7 @@ export function ThreadList({ model }: ThreadListProps) {
                   type="button"
                   onClick={() => handleBulk({ moveToFolderSlug: "trash" })}
                   title="Pindahkan ke Sampah"
-                  aria-label="Pindahkan ke Sampah"
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-danger hover:bg-danger-soft active:scale-95"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-danger hover:bg-danger-soft"
                 >
                   <Trash2 className="h-4 w-4" strokeWidth={1.75} />
                 </button>
@@ -299,9 +258,7 @@ export function ThreadList({ model }: ThreadListProps) {
               <FolderIcon slug={vm.folderSlug} className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-primary">
-                Tidak ada email di {vm.folderTitle}
-              </p>
+              <p className="text-sm font-semibold text-primary">Tidak ada email di {vm.folderTitle}</p>
               <p className="mt-1 max-w-xs text-xs text-secondary">
                 Pesan yang sesuai dengan folder ini akan tampil secara otomatis.
               </p>
@@ -309,64 +266,18 @@ export function ThreadList({ model }: ThreadListProps) {
           </div>
         ) : (
           <ul className="divide-y divide-subtle">
-            {visible.map((item) => {
-              const checked = selectedIds.includes(item.id);
-              return (
-                <li
-                  key={item.id}
-                  className={`flex w-full items-center gap-3 px-4 py-3 hover:bg-elevated/70 ${
-                    item.unreadCount > 0 ? "font-semibold" : ""
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => toggleItem(item.id)}
-                    aria-label="Pilih percakapan"
-                    className="shrink-0 text-secondary hover:text-primary"
-                  >
-                    {checked ? (
-                      <CheckSquare className="h-4 w-4 text-accent" strokeWidth={1.75} />
-                    ) : (
-                      <Square className="h-4 w-4" strokeWidth={1.75} />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateThreadFlagsAction({ threadId: item.id, toggleStar: true })
-                    }
-                    title={item.isStarred ? "Hapus bintang" : "Beri bintang"}
-                    aria-label="Toggle bintang"
-                    className="shrink-0 rounded-full p-1 hover:bg-elevated"
-                  >
-                    <Star
-                      strokeWidth={1.75}
-                      className={`h-4 w-4 ${
-                        item.isStarred ? "fill-warning text-warning" : "text-secondary opacity-40"
-                      }`}
-                    />
-                  </button>
-                  <Link href={`/thread/${item.id}`} className="flex min-w-0 flex-1 items-center gap-4">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate text-sm text-primary">
-                          {item.subject || "(Tanpa Subjek)"}
-                        </span>
-                        {item.messageCount > 1 && (
-                          <span className="rounded-md bg-elevated px-1.5 py-0.5 text-xs text-secondary">
-                            {item.messageCount}
-                          </span>
-                        )}
-                      </div>
-                      <p className="truncate text-xs font-normal text-secondary">{item.snippet}</p>
-                    </div>
-                    <span className="shrink-0 text-xs text-secondary">
-                      {new Date(item.lastMessageAt).toLocaleDateString("id-ID")}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
+            {visible.map((item) => (
+              <ThreadRow
+                key={item.id}
+                item={item}
+                checked={selectedIds.includes(item.id)}
+                onToggle={(id) =>
+                  setSelectedIds((prev) =>
+                    prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+                  )
+                }
+              />
+            ))}
           </ul>
         )}
 

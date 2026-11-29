@@ -23,7 +23,11 @@ pub async fn spawn_mail_listeners(config: Arc<AppConfig>, pool: PgPool) {
         config.clamav_addr
     );
 
-    tokio::spawn(smtp_inbound::start_listener(inbound_addr, host.clone()));
+    tokio::spawn(smtp_inbound::start_listener(
+        inbound_addr,
+        Arc::clone(&config),
+        pool.clone(),
+    ));
     tokio::spawn(smtp_submission::start_listener(sub_addr, host, pool.clone()));
     tokio::spawn(imap_server::start_listener(imap_addr, pool));
 }

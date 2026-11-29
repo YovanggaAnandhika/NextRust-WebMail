@@ -4,7 +4,7 @@ use crate::modules::domains::services::{DomainService, DomainWithDns};
 use crate::proto::dkamail::domains::domain_service_server::DomainService as DomainServiceTrait;
 use crate::proto::dkamail::domains::{
     CreateDomainRequest, DomainDnsRecord, DomainItem, ListDomainsRequest, ListDomainsResponse,
-    VerifyDomainDnsRequest,
+    SyncCloudflareDnsRequest, SyncCloudflareDnsResponse, VerifyDomainDnsRequest,
 };
 use tonic::{Request, Response, Status};
 use uuid::Uuid;
@@ -72,6 +72,23 @@ impl DomainServiceTrait for DomainGrpcHandler {
             .map_err(|_| Status::invalid_argument("domain_id UUID tidak valid"))?;
         let verified = self.service.verify_domain_dns(domain_id).await?;
         Ok(Response::new(to_domain_item(verified)))
+    }
+
+    async fn sync_cloudflare_dns(
+        &self,
+        request: Request<SyncCloudflareDnsRequest>,
+    ) -> Result<Response<SyncCloudflareDnsResponse>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("sys.domains:create")?;
+
+        let req = request.into_inner();
+        let domain_id = Uuid::parse_str(&req.domain_id)
+            .map_err(|_| Status::invalid_argument("domain_id UUID tidak valid"))?;
+        let synced_count = self
+            .service
+            .sync_cloudflare_dns(domain_id, &req.api_token)
+            .await?;
+        Ok(Response::new(SyncCloudflareDnsResponse { synced_count }))
     }
 }
 
