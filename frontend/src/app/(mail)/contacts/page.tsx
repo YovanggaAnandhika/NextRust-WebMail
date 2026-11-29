@@ -36,12 +36,16 @@ export default function ContactsPage() {
           />
         </div>
 
-        <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-subtle bg-surface p-14 text-center shadow-sm">
-          <Users className="h-10 w-10 text-secondary opacity-40" />
-          <p className="text-sm font-medium text-primary">Belum ada kontak tersimpan</p>
-          <p className="text-xs text-secondary">
-            Kontak yang sering Anda hubungi akan muncul di sini.
-          </p>
+        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-subtle bg-surface p-16 text-center shadow-sm">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent">
+            <Users className="h-6 w-6" strokeWidth={1.75} />
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-primary">Belum ada kontak tersimpan</p>
+            <p className="mt-1 text-xs text-secondary">
+              Kontak yang sering Anda hubungi akan muncul di sini.
+            </p>
+          </div>
         </div>
       </div>
     </MailShell>

@@ -14,6 +14,9 @@ import {
   Users,
   Bell,
   Mail,
+  Send,
+  FileText,
+  AlertOctagon,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ThreadListModel, ThreadListParams } from "@/lib/models/ThreadModel";
@@ -23,11 +26,45 @@ interface ThreadListProps {
   model: ThreadListModel | ThreadListParams;
 }
 
-const CATEGORY_TABS = [
+const INBOX_TABS = [
   { id: "primary", label: "Utama", icon: Inbox },
   { id: "social", label: "Sosial", icon: Users },
   { id: "updates", label: "Pembaruan", icon: Bell },
 ];
+
+function FolderIcon({ slug, className }: { slug: string; className: string }) {
+  switch (slug) {
+    case "sent":
+      return <Send className={className} strokeWidth={1.75} />;
+    case "drafts":
+      return <FileText className={className} strokeWidth={1.75} />;
+    case "spam":
+      return <AlertOctagon className={className} strokeWidth={1.75} />;
+    case "trash":
+      return <Trash2 className={className} strokeWidth={1.75} />;
+    case "starred":
+      return <Star className={className} strokeWidth={1.75} />;
+    default:
+      return <Inbox className={className} strokeWidth={1.75} />;
+  }
+}
+
+function getFolderIconType(slug: string) {
+  switch (slug) {
+    case "sent":
+      return Send;
+    case "drafts":
+      return FileText;
+    case "spam":
+      return AlertOctagon;
+    case "trash":
+      return Trash2;
+    case "starred":
+      return Star;
+    default:
+      return Inbox;
+  }
+}
 
 export function ThreadList({ model }: ThreadListProps) {
   const vm = useMemo(
@@ -38,6 +75,9 @@ export function ThreadList({ model }: ThreadListProps) {
   const [filterMode, setFilterMode] = useState<"all" | "unread" | "starred">("all");
   const [categoryTab, setCategoryTab] = useState("primary");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  const isInbox = vm.folderSlug === "inbox";
+  const supportsUnreadFilter = vm.folderSlug === "inbox" || vm.folderSlug === "starred";
 
   const unreadCount = vm.items.filter((i) => i.unreadCount > 0).length;
   const starredCount = vm.items.filter((i) => i.isStarred).length;
@@ -63,10 +103,12 @@ export function ThreadList({ model }: ThreadListProps) {
   };
 
   const filterChips = [
-    { id: "all", label: "Semua", count: vm.items.length, icon: Inbox },
-    { id: "unread", label: "Belum Dibaca", count: unreadCount, icon: Mail },
-    { id: "starred", label: "Berbintang", count: starredCount, icon: Star },
-  ] as const;
+    { id: "all" as const, label: "Semua", count: vm.items.length, icon: getFolderIconType(vm.folderSlug) },
+    ...(supportsUnreadFilter
+      ? [{ id: "unread" as const, label: "Belum Dibaca", count: unreadCount, icon: Mail }]
+      : []),
+    { id: "starred" as const, label: "Berbintang", count: starredCount, icon: Star },
+  ];
 
   return (
     <div className="w-full space-y-4">
@@ -87,15 +129,15 @@ export function ThreadList({ model }: ThreadListProps) {
             aria-label="Muat ulang"
             className="flex h-9 w-9 items-center justify-center rounded-full border border-subtle bg-surface text-secondary hover:bg-elevated hover:text-primary active:scale-95"
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw className="h-4 w-4" strokeWidth={1.75} />
           </Link>
         }
       />
 
-      {/* Search & Modern Segmented Filter Control */}
+      {/* Search & Segmented Filter Control */}
       <div className="flex w-full flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-[260px] max-w-md flex-1 items-center rounded-xl border border-subtle bg-surface px-3.5 py-2 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
-          <Search className="mr-2.5 h-4 w-4 text-secondary" />
+          <Search className="mr-2.5 h-4 w-4 text-secondary" strokeWidth={1.75} />
           <input
             type="text"
             value={query}
@@ -120,7 +162,7 @@ export function ThreadList({ model }: ThreadListProps) {
                     : "text-secondary hover:text-primary"
                 }`}
               >
-                <Icon className={`h-3.5 w-3.5 ${active ? "text-accent" : ""}`} />
+                <Icon className={`h-3.5 w-3.5 ${active ? "text-accent" : ""}`} strokeWidth={1.75} />
                 <span>{chip.label}</span>
                 <span
                   className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
@@ -135,35 +177,42 @@ export function ThreadList({ model }: ThreadListProps) {
         </div>
       </div>
 
-      {/* Gmail-Style Category Tabs & Thread List */}
+      {/* Thread Container */}
       <div className="w-full overflow-hidden rounded-xl border border-subtle bg-surface shadow-sm">
-        <div className="flex flex-wrap items-center justify-between border-b border-subtle px-2">
-          <div className="flex items-center gap-1">
-            {CATEGORY_TABS.map((tab) => {
-              const Icon = tab.icon;
-              const active = categoryTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setCategoryTab(tab.id)}
-                  className={`relative flex items-center gap-2 rounded-t-lg px-4 py-3 text-xs font-semibold ${
-                    active
-                      ? "text-accent"
-                      : "text-secondary hover:bg-elevated/60 hover:text-primary"
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  <span>{tab.label}</span>
-                  {active && (
-                    <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-accent" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
+        <div className="flex flex-wrap items-center justify-between border-b border-subtle px-3">
+          {isInbox ? (
+            <div className="flex items-center gap-1">
+              {INBOX_TABS.map((tab) => {
+                const Icon = tab.icon;
+                const active = categoryTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setCategoryTab(tab.id)}
+                    className={`relative flex items-center gap-2 rounded-t-lg px-4 py-3 text-xs font-semibold ${
+                      active
+                        ? "text-accent"
+                        : "text-secondary hover:bg-elevated/60 hover:text-primary"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" strokeWidth={1.75} />
+                    <span>{tab.label}</span>
+                    {active && (
+                      <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-accent" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 px-2 py-3 text-xs font-medium text-secondary">
+              <FolderIcon slug={vm.folderSlug} className="h-4 w-4" />
+              <span>Daftar {vm.folderTitle}</span>
+            </div>
+          )}
 
-          <div className="flex items-center gap-1 px-2 py-2">
+          <div className="flex items-center gap-1 py-2">
             <button
               type="button"
               onClick={toggleSelectAll}
@@ -172,9 +221,9 @@ export function ThreadList({ model }: ThreadListProps) {
               className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
             >
               {allSelected ? (
-                <CheckSquare className="h-4 w-4 text-accent" />
+                <CheckSquare className="h-4 w-4 text-accent" strokeWidth={1.75} />
               ) : (
-                <Square className="h-4 w-4" />
+                <Square className="h-4 w-4" strokeWidth={1.75} />
               )}
             </button>
             {selectedIds.length > 0 && (
@@ -188,7 +237,7 @@ export function ThreadList({ model }: ThreadListProps) {
                   aria-label="Tandai sudah dibaca"
                   className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
                 >
-                  <MailOpen className="h-4 w-4" />
+                  <MailOpen className="h-4 w-4" strokeWidth={1.75} />
                 </button>
                 <button
                   type="button"
@@ -196,7 +245,7 @@ export function ThreadList({ model }: ThreadListProps) {
                   aria-label="Arsipkan"
                   className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
                 >
-                  <Archive className="h-4 w-4" />
+                  <Archive className="h-4 w-4" strokeWidth={1.75} />
                 </button>
                 <button
                   type="button"
@@ -204,7 +253,7 @@ export function ThreadList({ model }: ThreadListProps) {
                   aria-label="Pindahkan ke Sampah"
                   className="flex h-8 w-8 items-center justify-center rounded-full text-danger hover:bg-danger-soft active:scale-95"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4" strokeWidth={1.75} />
                 </button>
               </>
             )}
@@ -212,16 +261,18 @@ export function ThreadList({ model }: ThreadListProps) {
         </div>
 
         {visible.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2.5 p-16 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-elevated text-secondary">
-              <Inbox className="h-6 w-6" />
+          <div className="flex flex-col items-center justify-center gap-3 p-16 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <FolderIcon slug={vm.folderSlug} className="h-6 w-6" />
             </div>
-            <p className="text-sm font-semibold text-primary">
-              Tidak ada email di {vm.folderTitle}
-            </p>
-            <p className="max-w-xs text-xs text-secondary">
-              Pesan yang masuk atau sesuai dengan filter Anda akan tampil otomatis di sini.
-            </p>
+            <div>
+              <p className="text-sm font-semibold text-primary">
+                Tidak ada email di {vm.folderTitle}
+              </p>
+              <p className="mt-1 max-w-xs text-xs text-secondary">
+                Pesan yang sesuai dengan folder ini akan tampil secara otomatis.
+              </p>
+            </div>
           </div>
         ) : (
           <ul className="divide-y divide-subtle">
@@ -241,12 +292,13 @@ export function ThreadList({ model }: ThreadListProps) {
                     className="shrink-0 text-secondary hover:text-primary"
                   >
                     {checked ? (
-                      <CheckSquare className="h-4 w-4 text-accent" />
+                      <CheckSquare className="h-4 w-4 text-accent" strokeWidth={1.75} />
                     ) : (
-                      <Square className="h-4 w-4" />
+                      <Square className="h-4 w-4" strokeWidth={1.75} />
                     )}
                   </button>
                   <Star
+                    strokeWidth={1.75}
                     className={`h-4 w-4 shrink-0 ${
                       item.isStarred ? "fill-warning text-warning" : "text-secondary opacity-40"
                     }`}
