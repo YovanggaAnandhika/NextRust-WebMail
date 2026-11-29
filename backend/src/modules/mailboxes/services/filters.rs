@@ -1,5 +1,5 @@
 use crate::error::{AppError, AppResult};
-use crate::modules::mailboxes::repositories::filters::FilterRuleRow;
+use crate::modules::mailboxes::repositories::filters::{FilterRuleRow, NewFilterRule};
 use crate::modules::mailboxes::services::MailboxService;
 use uuid::Uuid;
 
@@ -30,15 +30,15 @@ impl MailboxService {
             return Err(AppError::InvalidInput("Nama rule dan kata kunci wajib diisi".into()));
         }
         self.repo
-            .create_filter_rule(
-                input.mailbox_id,
-                input.name.trim(),
-                input.field_name,
-                input.operator,
-                input.match_value.trim(),
-                input.action_type,
-                input.target_value,
-            )
+            .create_filter_rule(NewFilterRule {
+                mailbox_id: input.mailbox_id,
+                name: input.name.trim(),
+                field_name: input.field_name,
+                operator: input.operator,
+                match_value: input.match_value.trim(),
+                action_type: input.action_type,
+                target_value: input.target_value,
+            })
             .await
     }
 

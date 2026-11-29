@@ -14,6 +14,16 @@ pub struct FilterRuleRow {
     pub target_value: Option<String>,
 }
 
+pub struct NewFilterRule<'a> {
+    pub mailbox_id: Uuid,
+    pub name: &'a str,
+    pub field_name: &'a str,
+    pub operator: &'a str,
+    pub match_value: &'a str,
+    pub action_type: &'a str,
+    pub target_value: Option<&'a str>,
+}
+
 impl MailboxRepository {
     pub async fn list_filter_rules(&self, mailbox_id: Uuid) -> AppResult<Vec<FilterRuleRow>> {
         let rows = sqlx::query_as::<_, FilterRuleRow>(
@@ -32,21 +42,12 @@ impl MailboxRepository {
         Ok(rows)
     }
 
-    pub async fn create_filter_rule(
-        &self,
-        mailbox_id: Uuid,
-        name: &str,
-        field_name: &str,
-        operator: &str,
-        match_value: &str,
-        action_type: &str,
-        target_value: Option<&str>,
-    ) -> AppResult<FilterRuleRow> {
+    pub async fn create_filter_rule(&self, rec: NewFilterRule<'_>) -> AppResult<FilterRuleRow> {
         let rule_id: Uuid = sqlx::query_scalar(
             "INSERT INTO filter_rules (mailbox_id, name) VALUES ($1, $2) RETURNING id",
         )
-        .bind(mailbox_id)
-        .bind(name)
+        .bind(rec.mailbox_id)
+        .bind(rec.name)
         .fetch_one(self.mailboxes.pool())
         .await?;
 
@@ -54,9 +55,9 @@ impl MailboxRepository {
             "INSERT INTO filter_conditions (rule_id, field_name, operator, match_value) VALUES ($1, $2, $3, $4)",
         )
         .bind(rule_id)
-        .bind(field_name)
-        .bind(operator)
-        .bind(match_value)
+        .bind(rec.field_name)
+        .bind(rec.operator)
+        .bind(rec.match_value)
         .execute(self.mailboxes.pool())
         .await?;
 
@@ -64,19 +65,19 @@ impl MailboxRepository {
             "INSERT INTO filter_actions (rule_id, action_type, target_value) VALUES ($1, $2, $3)",
         )
         .bind(rule_id)
-        .bind(action_type)
-        .bind(target_value)
+        .bind(rec.action_type)
+        .bind(rec.target_value)
         .execute(self.mailboxes.pool())
         .await?;
 
         Ok(FilterRuleRow {
             id: rule_id,
-            name: name.to_string(),
-            field_name: field_name.to_string(),
-            operator: operator.to_string(),
-            match_value: match_value.to_string(),
-            action_type: action_type.to_string(),
-            target_value: target_value.map(String::from),
+            name: rec.name.to_string(),
+            field_name: rec.field_name.to_string(),
+            operator: rec.operator.to_string(),
+            match_value: rec.match_value.to_string(),
+            action_type: rec.action_type.to_string(),
+            target_value: rec.target_value.map(String::from),
         })
     }
 
