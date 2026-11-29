@@ -20,11 +20,11 @@ export function DnsVerificationPanel({ model }: DnsVerificationPanelProps) {
   const { domain } = vm;
 
   return (
-    <div className="w-full space-y-4">
-      <div className="flex w-full flex-wrap items-center justify-between gap-4">
+    <div className="w-full space-y-5">
+      <div className="flex w-full flex-wrap items-center justify-between gap-4 rounded-xl border border-subtle bg-surface px-5 py-4 shadow-sm">
         <div>
-          <h1 className="text-2xl font-bold">{domain.name}</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-xl font-bold text-primary">{domain.name}</h1>
+          <p className="text-xs text-secondary">
             Salin record di bawah ke Cloudflare DNS (pastikan Proxy status OFF / DNS Only untuk mail).
           </p>
         </div>
@@ -32,7 +32,7 @@ export function DnsVerificationPanel({ model }: DnsVerificationPanelProps) {
         <form action={verifyDomainDnsAction.bind(null, domain.id)}>
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
+            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition hover:opacity-90"
           >
             <RefreshCw className="h-4 w-4" />
             Verifikasi DNS Live
@@ -40,39 +40,39 @@ export function DnsVerificationPanel({ model }: DnsVerificationPanelProps) {
         </form>
       </div>
 
-      <div className="w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="w-full overflow-x-auto rounded-xl border border-subtle bg-surface shadow-sm">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-950">
+          <thead className="border-b border-subtle bg-elevated text-xs uppercase text-secondary">
             <tr>
-              <th className="px-4 py-3">Type</th>
-              <th className="px-4 py-3">Name / Host</th>
-              <th className="px-4 py-3">Content / Value</th>
-              <th className="px-4 py-3">Proxy</th>
-              <th className="px-4 py-3">Status</th>
+              <th className="px-5 py-3">Type</th>
+              <th className="px-5 py-3">Name / Host</th>
+              <th className="px-5 py-3">Content / Value</th>
+              <th className="px-5 py-3">Proxy</th>
+              <th className="px-5 py-3">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+          <tbody className="divide-y divide-subtle">
             {domain.dnsRecords.map((rec) => (
-              <tr key={rec.id}>
-                <td className="px-4 py-3 font-mono text-xs font-semibold">
+              <tr key={rec.id} className="hover:bg-elevated">
+                <td className="px-5 py-3.5 font-mono text-xs font-semibold text-primary">
                   {rec.recordType}
                   {rec.priority > 0 ? ` (${rec.priority})` : ""}
                 </td>
-                <td className="px-4 py-3 font-mono text-xs">{rec.hostName}</td>
-                <td className="max-w-md break-all px-4 py-3 font-mono text-xs">
+                <td className="px-5 py-3.5 font-mono text-xs text-primary">{rec.hostName}</td>
+                <td className="max-w-md break-all px-5 py-3.5 font-mono text-xs text-secondary">
                   {rec.recordValue}
                 </td>
-                <td className="px-4 py-3 text-xs">
+                <td className="px-5 py-3.5 text-xs text-secondary">
                   {rec.proxied ? "Proxied" : "DNS Only (Grey Cloud)"}
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-5 py-3.5">
                   {rec.isVerified ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
                       <CheckCircle2 className="h-4 w-4" />
                       Valid
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-rose-600">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-danger">
                       <XCircle className="h-4 w-4" />
                       Belum Terdeteksi
                     </span>

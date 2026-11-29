@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Mail } from "lucide-react";
 import { loginAction } from "@/lib/actions/auth";
+import { ThemeToggle } from "@/contexts/ThemeProvider";
 
 export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
@@ -19,49 +20,54 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen w-full items-center justify-center bg-slate-100 p-4 dark:bg-slate-950">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-6 flex items-center gap-2.5">
-          <Mail className="h-7 w-7 text-blue-600" />
-          <div>
-            <h1 className="text-xl font-bold">Masuk ke DKAMAIL</h1>
-            <p className="text-xs text-slate-500">Webmail & Mail Server Console</p>
+    <main className="flex min-h-screen w-full items-center justify-center bg-app p-4 text-primary">
+      <div className="w-full max-w-md rounded-2xl border border-subtle bg-surface p-8 shadow-sm">
+        <div className="mb-6 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+              <Mail className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold">Masuk ke DKAMAIL</h1>
+              <p className="text-xs text-secondary">Webmail & Mail Server Console</p>
+            </div>
           </div>
+          <ThemeToggle />
         </div>
 
         {error && (
-          <div className="mb-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
+          <div className="mb-4 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
             {error}
           </div>
         )}
 
         <form action={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium">Email</label>
+            <label className="mb-1 block text-sm font-medium text-primary">Email</label>
             <input
               name="email"
               type="email"
               required
-              placeholder="admin@dkamail.local"
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950"
+              placeholder="superadmin@dkaapis.com"
+              className="w-full rounded-lg border border-subtle bg-app px-3 py-2 text-sm text-primary outline-none focus:border-accent"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">Password</label>
+            <label className="mb-1 block text-sm font-medium text-primary">Password</label>
             <input
               name="password"
               type="password"
               required
               placeholder="••••••••"
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950"
+              className="w-full rounded-lg border border-subtle bg-app px-3 py-2 text-sm text-primary outline-none focus:border-accent"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+            className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground transition hover:opacity-90 disabled:opacity-50"
           >
             {loading ? "Memverifikasi..." : "Masuk"}
           </button>

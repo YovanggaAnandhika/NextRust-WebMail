@@ -3,9 +3,51 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
+  --bg-app: #f6f8fc;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --bg-muted: #e2e8f0;
+  --border-subtle: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --accent-primary: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-foreground: #ffffff;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --warning: #d97706;
+  --warning-soft: #fffbeb;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --bg-app: #090d16;
+  --bg-surface: #0f1624;
+  --bg-elevated: #172033;
+  --bg-muted: #1e293b;
+  --border-subtle: #1e293b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --accent-primary: #3b82f6;
+  --accent-soft: #172554;
+  --accent-foreground: #ffffff;
+  --danger: #f87171;
+  --danger-soft: #450a0a;
+  --success: #34d399;
+  --success-soft: #064e3b;
+  --warning: #fbbf24;
+  --warning-soft: #451a03;
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+}
+
+.ProseMirror {
+  outline: none;
+  min-height: 220px;
 }

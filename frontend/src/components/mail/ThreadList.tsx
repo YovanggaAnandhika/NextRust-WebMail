@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Star, Search, RefreshCw } from "lucide-react";
+import { Star, Search, RefreshCw, Inbox } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ThreadListModel, ThreadListParams } from "@/lib/models/ThreadModel";
 
@@ -25,27 +25,27 @@ export function ThreadList({ model }: ThreadListProps) {
     : vm.items;
 
   return (
-    <div className="w-full space-y-4">
-      <div className="flex w-full flex-wrap items-center justify-between gap-4">
+    <div className="w-full space-y-5">
+      <div className="flex w-full flex-wrap items-center justify-between gap-4 rounded-xl border border-subtle bg-surface px-5 py-4 shadow-sm">
         <div>
-          <h1 className="text-2xl font-bold">{vm.folderTitle}</h1>
-          <p className="text-sm text-slate-500">{vm.total} percakapan</p>
+          <h1 className="text-xl font-bold">{vm.folderTitle}</h1>
+          <p className="text-xs text-secondary">{vm.total} percakapan</p>
         </div>
 
         <div className="flex w-full max-w-md items-center gap-2">
-          <div className="flex flex-1 items-center rounded-lg border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900">
-            <Search className="mr-2 h-4 w-4 text-slate-400" />
+          <div className="flex flex-1 items-center rounded-lg border border-subtle bg-elevated px-3 py-2">
+            <Search className="mr-2 h-4 w-4 text-secondary" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari subjek atau isi email..."
-              className="w-full bg-transparent text-sm outline-none"
+              className="w-full bg-transparent text-sm text-primary outline-none placeholder:text-secondary"
             />
           </div>
           <Link
             href={`/${vm.folderSlug}`}
-            className="rounded-lg border border-slate-300 bg-white p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+            className="rounded-lg border border-subtle bg-elevated p-2.5 text-secondary transition hover:bg-muted hover:text-primary"
             title="Muat ulang"
           >
             <RefreshCw className="h-4 w-4" />
@@ -53,38 +53,46 @@ export function ThreadList({ model }: ThreadListProps) {
         </div>
       </div>
 
-      <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="w-full overflow-hidden rounded-xl border border-subtle bg-surface shadow-sm">
         {visible.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-500">
-            Tidak ada email di {vm.folderTitle}.
+          <div className="flex flex-col items-center justify-center gap-2 p-14 text-center">
+            <Inbox className="h-10 w-10 text-secondary opacity-40" />
+            <p className="text-sm font-medium text-primary">
+              Tidak ada email di {vm.folderTitle}
+            </p>
+            <p className="text-xs text-secondary">
+              Email masuk atau terkirim akan muncul di daftar ini.
+            </p>
           </div>
         ) : (
-          <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+          <ul className="divide-y divide-subtle">
             {visible.map((item) => (
               <li key={item.id}>
                 <Link
                   href={`/thread/${item.id}`}
-                  className={`flex w-full items-center gap-4 px-4 py-3 transition hover:bg-slate-50 dark:hover:bg-slate-800/60 ${
+                  className={`flex w-full items-center gap-4 px-5 py-3.5 transition hover:bg-elevated ${
                     item.unreadCount > 0 ? "font-semibold" : ""
                   }`}
                 >
                   <Star
                     className={`h-4 w-4 shrink-0 ${
-                      item.isStarred ? "fill-amber-400 text-amber-400" : "text-slate-300"
+                      item.isStarred ? "fill-warning text-warning" : "text-secondary opacity-40"
                     }`}
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="truncate text-sm">{item.subject || "(Tanpa Subjek)"}</span>
+                      <span className="truncate text-sm text-primary">
+                        {item.subject || "(Tanpa Subjek)"}
+                      </span>
                       {item.messageCount > 1 && (
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                        <span className="rounded bg-elevated px-1.5 py-0.5 text-xs text-secondary">
                           {item.messageCount}
                         </span>
                       )}
                     </div>
-                    <p className="truncate text-xs font-normal text-slate-500">{item.snippet}</p>
+                    <p className="truncate text-xs font-normal text-secondary">{item.snippet}</p>
                   </div>
-                  <span className="shrink-0 text-xs text-slate-400">
+                  <span className="shrink-0 text-xs text-secondary">
                     {new Date(item.lastMessageAt).toLocaleDateString("id-ID")}
                   </span>
                 </Link>

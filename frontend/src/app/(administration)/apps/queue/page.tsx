@@ -6,40 +6,48 @@ export default async function QueueMonitorPage() {
 
   return (
     <AdminShell activeMenu="queue">
-      <div className="w-full space-y-4">
-        <div>
-          <h1 className="text-2xl font-bold">Antrean SMTP Outbound</h1>
-          <p className="text-sm text-slate-500">
+      <div className="w-full space-y-5">
+        <div className="rounded-xl border border-subtle bg-surface px-5 py-4 shadow-sm">
+          <h1 className="text-xl font-bold text-primary">Antrean SMTP Outbound</h1>
+          <p className="text-xs text-secondary">
             Pantau status pengiriman email ke server MX tujuan ({data.total} job).
           </p>
         </div>
 
-        <div className="w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="w-full overflow-x-auto rounded-xl border border-subtle bg-surface shadow-sm">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-950">
+            <thead className="border-b border-subtle bg-elevated text-xs uppercase text-secondary">
               <tr>
-                <th className="px-4 py-3">Pengirim</th>
-                <th className="px-4 py-3">Penerima</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Retry</th>
-                <th className="px-4 py-3">Catatan</th>
+                <th className="px-5 py-3">Pengirim</th>
+                <th className="px-5 py-3">Penerima</th>
+                <th className="px-5 py-3">Status</th>
+                <th className="px-5 py-3">Retry</th>
+                <th className="px-5 py-3">Catatan</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-subtle">
               {data.items.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                  <td colSpan={5} className="px-5 py-10 text-center text-secondary">
                     Antrean kosong.
                   </td>
                 </tr>
               ) : (
                 data.items.map((job) => (
-                  <tr key={job.id}>
-                    <td className="px-4 py-3 font-mono text-xs">{job.senderAddress}</td>
-                    <td className="px-4 py-3 font-mono text-xs">{job.recipientAddress}</td>
-                    <td className="px-4 py-3 text-xs font-semibold uppercase">{job.status}</td>
-                    <td className="px-4 py-3 text-xs">{job.retryCount}</td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{job.lastError || "-"}</td>
+                  <tr key={job.id} className="hover:bg-elevated">
+                    <td className="px-5 py-3.5 font-mono text-xs text-primary">
+                      {job.senderAddress}
+                    </td>
+                    <td className="px-5 py-3.5 font-mono text-xs text-primary">
+                      {job.recipientAddress}
+                    </td>
+                    <td className="px-5 py-3.5 text-xs font-semibold uppercase text-primary">
+                      {job.status}
+                    </td>
+                    <td className="px-5 py-3.5 text-xs text-secondary">{job.retryCount}</td>
+                    <td className="px-5 py-3.5 text-xs text-secondary">
+                      {job.lastError || "-"}
+                    </td>
                   </tr>
                 ))
               )}
