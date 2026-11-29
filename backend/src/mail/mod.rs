@@ -7,9 +7,10 @@ pub mod smtp_inbound;
 pub mod smtp_submission;
 
 use crate::config::AppConfig;
+use sqlx::PgPool;
 use std::sync::Arc;
 
-pub async fn spawn_mail_listeners(config: Arc<AppConfig>) {
+pub async fn spawn_mail_listeners(config: Arc<AppConfig>, pool: PgPool) {
     let inbound_addr = config.smtp_inbound_addr.clone();
     let sub_addr = config.smtp_submission_addr.clone();
     let smtps_addr = config.smtps_addr.clone();
@@ -23,6 +24,6 @@ pub async fn spawn_mail_listeners(config: Arc<AppConfig>) {
     );
 
     tokio::spawn(smtp_inbound::start_listener(inbound_addr, host.clone()));
-    tokio::spawn(smtp_submission::start_listener(sub_addr, host));
-    tokio::spawn(imap_server::start_listener(imap_addr));
+    tokio::spawn(smtp_submission::start_listener(sub_addr, host, pool.clone()));
+    tokio::spawn(imap_server::start_listener(imap_addr, pool));
 }
