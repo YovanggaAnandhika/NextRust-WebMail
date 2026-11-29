@@ -44,6 +44,27 @@ interface GrpcFolderActionClient extends grpc.Client {
   ): void;
 }
 
+interface GrpcFilterActionClient extends grpc.Client {
+  CreateFilterRule(
+    req: {
+      mailbox_id: string;
+      name: string;
+      field_name: string;
+      operator: string;
+      match_value: string;
+      action_type: string;
+      target_value: string;
+    },
+    md: grpc.Metadata,
+    cb: (err: grpc.ServiceError | null) => void,
+  ): void;
+  DeleteFilterRule(
+    req: { mailbox_id: string; rule_id: string },
+    md: grpc.Metadata,
+    cb: (err: grpc.ServiceError | null) => void,
+  ): void;
+}
+
 export async function saveSignatureAction(params: {
   id?: string;
   mailboxId: string;
@@ -156,4 +177,58 @@ export async function deleteFolderAction(mailboxId: string, folderId: string): P
   });
   revalidatePath("/settings/labels");
   revalidatePath("/inbox");
+}
+
+export async function createFilterRuleAction(params: {
+  mailboxId: string;
+  name: string;
+  fieldName: string;
+  operator: string;
+  matchValue: string;
+  actionType: string;
+  targetValue?: string;
+}): Promise<{ error?: string }> {
+  const token = await getSessionToken();
+  if (!token) return { error: "Sesi tidak valid" };
+  const client = getDkamailServiceClient<GrpcFilterActionClient>(
+    "mailboxes/mailboxes.proto",
+    "mailboxes",
+    "MailboxService",
+  );
+  const err = await new Promise<grpc.ServiceError | null>((resolve) => {
+    client.CreateFilterRule(
+      {
+        mailbox_id: params.mailboxId,
+        name: params.name,
+        field_name: params.fieldName,
+        operator: params.operator,
+        match_value: params.matchValue,
+        action_type: params.actionType,
+        target_value: params.targetValue ?? "",
+      },
+      createAuthMetadata(token),
+      (e) => resolve(e),
+    );
+  });
+  if (err) return { error: err.details || err.message };
+  revalidatePath("/settings/filters");
+  return {};
+}
+
+export async function deleteFilterRuleAction(mailboxId: string, ruleId: string): Promise<void> {
+  const token = await getSessionToken();
+  if (!token) return;
+  const client = getDkamailServiceClient<GrpcFilterActionClient>(
+    "mailboxes/mailboxes.proto",
+    "mailboxes",
+    "MailboxService",
+  );
+  await new Promise<void>((resolve) => {
+    client.DeleteFilterRule(
+      { mailbox_id: mailboxId, rule_id: ruleId },
+      createAuthMetadata(token),
+      () => resolve(),
+    );
+  });
+  revalidatePath("/settings/filters");
 }

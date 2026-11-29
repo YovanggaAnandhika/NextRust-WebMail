@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { SlidersHorizontal, Tag, KeyRound, Server } from "lucide-react";
+import { SlidersHorizontal, Tag, KeyRound, Server, Filter } from "lucide-react";
 
 interface SettingsTabsProps {
-  activeTab: "general" | "labels" | "app-passwords" | "imap-pop";
+  activeTab: "general" | "labels" | "filters" | "app-passwords" | "imap-pop";
 }
 
 const TABS = [
@@ -17,6 +17,12 @@ const TABS = [
     label: "Label & Folder",
     href: "/settings/labels",
     icon: Tag,
+  },
+  {
+    key: "filters" as const,
+    label: "Filter Otomatis",
+    href: "/settings/filters",
+    icon: Filter,
   },
   {
     key: "app-passwords" as const,
