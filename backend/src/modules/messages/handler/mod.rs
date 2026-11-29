@@ -1,6 +1,6 @@
 use crate::db::orm::PageQuery;
 use crate::interceptor::AuthContext;
-use crate::modules::messages::services::MessageService;
+use crate::modules::messages::services::{MessageService, SendMailInput};
 use crate::proto::dkamail::messages::message_service_server::MessageService as MessageServiceTrait;
 use crate::proto::dkamail::messages::{
     GetThreadRequest, GetThreadResponse, ListThreadsRequest, ListThreadsResponse, MessageDetail,
@@ -124,16 +124,16 @@ impl MessageServiceTrait for MessageGrpcHandler {
 
         let (message_id, thread_id) = self
             .service
-            .send_mail(
+            .send_mail(SendMailInput {
                 mailbox_id,
-                &req.to_addresses,
-                &req.cc_addresses,
-                &req.bcc_addresses,
-                &req.subject,
-                &req.body_text,
-                &req.body_html,
-                reply_to,
-            )
+                to_addresses: &req.to_addresses,
+                cc_addresses: &req.cc_addresses,
+                bcc_addresses: &req.bcc_addresses,
+                subject: &req.subject,
+                body_text: &req.body_text,
+                body_html: &req.body_html,
+                in_reply_to: reply_to,
+            })
             .await?;
 
         Ok(Response::new(SendMailResponse {

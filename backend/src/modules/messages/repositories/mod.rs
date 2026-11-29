@@ -1,4 +1,4 @@
-mod mutations;
+pub mod mutations;
 
 use crate::db::orm::{BaseRepository, PageQuery};
 use crate::error::AppResult;

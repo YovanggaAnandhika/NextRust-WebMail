@@ -157,20 +157,4 @@ impl MailboxRepository {
             .await?;
         Ok(row)
     }
-
-    #[allow(dead_code)]
-    pub async fn list_app_passwords(
-        &self,
-        mailbox_id: Uuid,
-    ) -> AppResult<Vec<MailboxAppPasswordEntity>> {
-        let mut qb = self
-            .app_passwords
-            .query_builder("SELECT * FROM mailbox_app_passwords WHERE mailbox_id = ");
-        qb.push_bind(mailbox_id);
-        let rows = qb
-            .build_query_as::<MailboxAppPasswordEntity>()
-            .fetch_all(self.app_passwords.pool())
-            .await?;
-        Ok(rows)
-    }
 }

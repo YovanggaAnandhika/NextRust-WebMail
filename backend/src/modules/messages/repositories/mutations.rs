@@ -3,6 +3,20 @@ use crate::modules::messages::models::{MessageEntity, ThreadEntity};
 use crate::modules::messages::repositories::MessageRepository;
 use uuid::Uuid;
 
+pub struct NewMessageRecord<'a> {
+    pub mailbox_id: Uuid,
+    pub thread_id: Uuid,
+    pub folder_id: Uuid,
+    pub rfc_message_id: &'a str,
+    pub in_reply_to: Option<&'a str>,
+    pub subject: &'a str,
+    pub snippet: &'a str,
+    pub size_bytes: i64,
+    pub storage_object_uuid: Uuid,
+    pub salt: &'a [u8],
+    pub nonce: &'a [u8],
+}
+
 impl MessageRepository {
     pub async fn create_thread(
         &self,
@@ -29,54 +43,40 @@ impl MessageRepository {
         Ok(row)
     }
 
-    #[allow(clippy::too_many_arguments)]
-    pub async fn create_message(
-        &self,
-        mailbox_id: Uuid,
-        thread_id: Uuid,
-        folder_id: Uuid,
-        rfc_message_id: &str,
-        in_reply_to: Option<&str>,
-        subject: &str,
-        snippet: &str,
-        size_bytes: i64,
-        storage_object_uuid: Uuid,
-        salt: &[u8],
-        nonce: &[u8],
-    ) -> AppResult<MessageEntity> {
+    pub async fn create_message(&self, rec: NewMessageRecord<'_>) -> AppResult<MessageEntity> {
         let next_uid: i64 = sqlx::query_scalar(
             "UPDATE folders SET uid_next = uid_next + 1 WHERE id = $1 RETURNING uid_next - 1",
         )
-        .bind(folder_id)
+        .bind(rec.folder_id)
         .fetch_one(self.messages.pool())
         .await?;
 
         let mut qb = self.messages.query_builder(
             "INSERT INTO messages (mailbox_id, thread_id, folder_id, imap_uid, rfc_message_id, in_reply_to, subject, snippet, size_bytes, storage_object_uuid, encryption_salt, encryption_nonce) VALUES (",
         );
-        qb.push_bind(mailbox_id)
+        qb.push_bind(rec.mailbox_id)
             .push(", ")
-            .push_bind(thread_id)
+            .push_bind(rec.thread_id)
             .push(", ")
-            .push_bind(folder_id)
+            .push_bind(rec.folder_id)
             .push(", ")
             .push_bind(next_uid)
             .push(", ")
-            .push_bind(rfc_message_id)
+            .push_bind(rec.rfc_message_id)
             .push(", ")
-            .push_bind(in_reply_to)
+            .push_bind(rec.in_reply_to)
             .push(", ")
-            .push_bind(subject)
+            .push_bind(rec.subject)
             .push(", ")
-            .push_bind(snippet)
+            .push_bind(rec.snippet)
             .push(", ")
-            .push_bind(size_bytes)
+            .push_bind(rec.size_bytes)
             .push(", ")
-            .push_bind(storage_object_uuid)
+            .push_bind(rec.storage_object_uuid)
             .push(", ")
-            .push_bind(salt)
+            .push_bind(rec.salt)
             .push(", ")
-            .push_bind(nonce)
+            .push_bind(rec.nonce)
             .push(") RETURNING *");
 
         let row = qb
