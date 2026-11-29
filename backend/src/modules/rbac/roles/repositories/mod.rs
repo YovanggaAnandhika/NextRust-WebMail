@@ -60,15 +60,28 @@ impl RoleRepository {
         Ok(codes)
     }
 
+    pub async fn find_by_code(&self, code: &str) -> AppResult<Option<RoleEntity>> {
+        let mut qb = self
+            .repo
+            .query_builder("SELECT * FROM roles WHERE code = ");
+        qb.push_bind(code).push(" LIMIT 1");
+        let row = qb
+            .build_query_as::<RoleEntity>()
+            .fetch_optional(self.repo.pool())
+            .await?;
+        Ok(row)
+    }
+
     pub async fn create_role(
         &self,
         code: &str,
         name: &str,
         scope: &str,
         description: Option<&str>,
+        is_system: bool,
     ) -> AppResult<RoleEntity> {
         let mut qb = self.repo.query_builder(
-            "INSERT INTO roles (code, name, scope, description) VALUES (",
+            "INSERT INTO roles (code, name, scope, description, is_system) VALUES (",
         );
         qb.push_bind(code)
             .push(", ")
@@ -77,6 +90,8 @@ impl RoleRepository {
             .push_bind(scope)
             .push(", ")
             .push_bind(description)
+            .push(", ")
+            .push_bind(is_system)
             .push(") RETURNING *");
         let role = qb
             .build_query_as::<RoleEntity>()

@@ -27,4 +27,18 @@ impl PermissionRepository {
             .await?;
         Ok(items)
     }
+
+    pub async fn upsert(&self, code: &str, scope: &str, description: &str) -> AppResult<()> {
+        let mut qb = self.repo.query_builder(
+            "INSERT INTO permissions (code, scope, description) VALUES (",
+        );
+        qb.push_bind(code)
+            .push(", ")
+            .push_bind(scope)
+            .push(", ")
+            .push_bind(description)
+            .push(") ON CONFLICT (code) DO NOTHING");
+        qb.build().execute(self.repo.pool()).await?;
+        Ok(())
+    }
 }

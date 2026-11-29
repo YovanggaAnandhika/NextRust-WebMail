@@ -1,15 +1,24 @@
 use crate::error::AppResult;
-use crate::modules::auth::services::hash_password;
+use crate::modules::auth::repositories::AuthRepository;
+use crate::modules::auth::services::AuthService;
+use crate::modules::rbac::permissions::repositories::PermissionRepository;
+use crate::modules::rbac::roles::repositories::RoleRepository;
+use crate::modules::rbac::roles::services::RoleService;
 use sqlx::PgPool;
 
-pub async fn run_all(pool: &PgPool) -> AppResult<()> {
-    seed_permissions(pool).await?;
-    seed_roles(pool).await?;
-    seed_super_admin(pool).await?;
+pub async fn run_all(pool: &PgPool, jwt_secret: &str) -> AppResult<()> {
+    let perm_repo = PermissionRepository::new(pool.clone());
+    let role_service = RoleService::new(RoleRepository::new(pool.clone()));
+    let auth_repo = AuthRepository::new(pool.clone());
+    let auth_service = AuthService::new(auth_repo.clone(), jwt_secret.to_string());
+
+    seed_permissions(&perm_repo).await?;
+    let super_admin_role = seed_roles(&role_service).await?;
+    seed_super_admin(&auth_repo, &auth_service, &role_service, super_admin_role.id).await?;
     Ok(())
 }
 
-async fn seed_permissions(pool: &PgPool) -> AppResult<()> {
+async fn seed_permissions(perm_repo: &PermissionRepository) -> AppResult<()> {
     let perms = [
         ("*", "application", "Full root access"),
         ("sys.*", "application", "Full platform administration"),
@@ -19,82 +28,76 @@ async fn seed_permissions(pool: &PgPool) -> AppResult<()> {
         ("sys.rbac.permissions:read", "application", "Read permissions"),
         ("sys.domains:read", "application", "Read domains"),
         ("sys.domains:create", "application", "Create domains"),
+        ("sys.queue:read", "application", "Read outbound queue"),
         ("domain.*", "domain", "Full domain management"),
+        ("domain.mailboxes:create", "domain", "Create mailboxes"),
         ("mailbox.*", "mailbox", "Full mailbox access"),
         ("mailbox.messages:read", "mailbox", "Read mailbox messages"),
         ("mailbox.messages:send", "mailbox", "Send mailbox messages"),
+        ("mailbox.settings:write", "mailbox", "Manage mailbox settings"),
     ];
 
     for (code, scope, desc) in perms {
-        sqlx::query(
-            "INSERT INTO permissions (code, scope, description) VALUES ($1, $2, $3) ON CONFLICT (code) DO NOTHING",
-        )
-        .bind(code)
-        .bind(scope)
-        .bind(desc)
-        .execute(pool)
-        .await?;
+        perm_repo.upsert(code, scope, desc).await?;
     }
     Ok(())
 }
 
-async fn seed_roles(pool: &PgPool) -> AppResult<()> {
-    let roles = [
-        ("super_admin", "Super Administrator", "application", true, "*"),
-        ("domain_admin", "Domain Administrator", "domain", true, "domain.*"),
-        ("mailbox_user", "Mailbox User", "mailbox", true, "mailbox.*"),
-    ];
-
-    for (code, name, scope, is_system, perm_code) in roles {
-        sqlx::query(
-            "INSERT INTO roles (code, name, scope, is_system) VALUES ($1, $2, $3, $4) ON CONFLICT (code) DO NOTHING",
+async fn seed_roles(
+    role_service: &RoleService,
+) -> AppResult<crate::modules::rbac::roles::models::RoleEntity> {
+    let super_admin = role_service
+        .ensure_role(
+            "super_admin",
+            "Super Administrator",
+            "application",
+            true,
+            &["*".to_string()],
         )
-        .bind(code)
-        .bind(name)
-        .bind(scope)
-        .bind(is_system)
-        .execute(pool)
         .await?;
 
-        sqlx::query(
-            r#"
-            INSERT INTO role_permissions (role_id, permission_id)
-            SELECT r.id, p.id FROM roles r, permissions p
-            WHERE r.code = $1 AND p.code = $2
-            ON CONFLICT DO NOTHING
-            "#,
+    role_service
+        .ensure_role(
+            "domain_admin",
+            "Domain Administrator",
+            "domain",
+            true,
+            &["domain.*".to_string()],
         )
-        .bind(code)
-        .bind(perm_code)
-        .execute(pool)
         .await?;
-    }
-    Ok(())
+
+    role_service
+        .ensure_role(
+            "mailbox_user",
+            "Mailbox User",
+            "mailbox",
+            true,
+            &["mailbox.*".to_string()],
+        )
+        .await?;
+
+    Ok(super_admin)
 }
 
-async fn seed_super_admin(pool: &PgPool) -> AppResult<()> {
-    let hash = hash_password("Admin1234!")?;
-    sqlx::query(
-        r#"
-        INSERT INTO users (email, full_name, password_hash)
-        VALUES ('admin@dkamail.local', 'DKAMAIL Super Admin', $1)
-        ON CONFLICT (email) DO NOTHING
-        "#,
-    )
-    .bind(hash)
-    .execute(pool)
-    .await?;
+async fn seed_super_admin(
+    auth_repo: &AuthRepository,
+    auth_service: &AuthService,
+    role_service: &RoleService,
+    super_admin_role_id: uuid::Uuid,
+) -> AppResult<()> {
+    let email = "superadmin@dkaapis.com";
+    let user_id = match auth_repo.find_user_by_email(email).await? {
+        Some(existing) => existing.id,
+        None => {
+            let bundle = auth_service
+                .register(email, "DKAMAIL Super Admin", "superadmin")
+                .await?;
+            bundle.user.id
+        }
+    };
 
-    sqlx::query(
-        r#"
-        INSERT INTO user_roles (user_id, role_id)
-        SELECT u.id, r.id FROM users u, roles r
-        WHERE u.email = 'admin@dkamail.local' AND r.code = 'super_admin'
-        ON CONFLICT DO NOTHING
-        "#,
-    )
-    .execute(pool)
-    .await?;
-
+    role_service
+        .assign_user_role(user_id, super_admin_role_id)
+        .await?;
     Ok(())
 }

@@ -37,6 +37,30 @@ impl RoleService {
         Ok((out, total))
     }
 
+    pub async fn ensure_role(
+        &self,
+        code: &str,
+        name: &str,
+        scope: &str,
+        is_system: bool,
+        permission_codes: &[String],
+    ) -> AppResult<RoleEntity> {
+        if let Some(existing) = self.repo.find_by_code(code).await? {
+            self.repo
+                .sync_role_permissions(existing.id, permission_codes)
+                .await?;
+            return Ok(existing);
+        }
+        let role = self
+            .repo
+            .create_role(code, name, scope, None, is_system)
+            .await?;
+        self.repo
+            .sync_role_permissions(role.id, permission_codes)
+            .await?;
+        Ok(role)
+    }
+
     pub async fn create_role(
         &self,
         code: &str,
@@ -50,7 +74,7 @@ impl RoleService {
         }
         let role = self
             .repo
-            .create_role(code.trim(), name.trim(), scope, description)
+            .create_role(code.trim(), name.trim(), scope, description, false)
             .await?;
         if !permission_codes.is_empty() {
             self.repo
