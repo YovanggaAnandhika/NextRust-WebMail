@@ -1,4 +1,3 @@
-#[allow(dead_code)]
 pub fn normalize_subject(subject: &str) -> String {
     let mut current = subject.trim().to_string();
     loop {
@@ -17,7 +16,6 @@ pub fn normalize_subject(subject: &str) -> String {
     current
 }
 
-#[allow(dead_code)]
 pub fn extract_snippet(plain_body: &str, max_len: usize) -> String {
     let compact: String = plain_body.split_whitespace().collect::<Vec<_>>().join(" ");
     if compact.len() <= max_len {

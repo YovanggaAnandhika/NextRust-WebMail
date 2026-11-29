@@ -4,7 +4,6 @@ use serde::{Deserialize, Serialize};
 use tonic::Request;
 use uuid::Uuid;
 
-#[allow(dead_code)]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct JwtClaims {
     pub sub: Uuid,
@@ -13,15 +12,12 @@ pub struct JwtClaims {
     pub exp: usize,
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct AuthContext {
     pub user_id: Uuid,
-    pub email: String,
     pub permissions: Vec<String>,
 }
 
-#[allow(dead_code)]
 impl AuthContext {
     pub fn from_request<T>(req: &Request<T>, jwt_secret: &str) -> AppResult<Self> {
         let auth_header = req
@@ -43,7 +39,6 @@ impl AuthContext {
 
         Ok(Self {
             user_id: data.claims.sub,
-            email: data.claims.email,
             permissions: data.claims.permissions,
         })
     }
@@ -59,7 +54,6 @@ impl AuthContext {
     }
 }
 
-#[allow(dead_code)]
 pub fn has_wildcard_permission(granted: &[String], required: &str) -> bool {
     granted.iter().any(|pattern| match_pattern(pattern, required))
 }

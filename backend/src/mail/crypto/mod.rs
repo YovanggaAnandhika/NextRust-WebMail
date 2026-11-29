@@ -38,7 +38,6 @@ pub fn encrypt_at_rest(
     })
 }
 
-#[allow(dead_code)]
 pub fn decrypt_at_rest(
     master_key_hex: &str,
     object_uuid: Uuid,
