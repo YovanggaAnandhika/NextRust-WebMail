@@ -1,15 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, Reply } from "lucide-react";
+import { ChevronDown, Reply, Star } from "lucide-react";
 import { ThreadMessageItem } from "@/lib/queries/thread";
 
 interface ThreadMessageCardProps {
   msg: ThreadMessageItem;
+  isStarred: boolean;
+  onToggleStar: () => void;
   onQuickReply: () => void;
 }
 
-export function ThreadMessageCard({ msg, onQuickReply }: ThreadMessageCardProps) {
+export function ThreadMessageCard({
+  msg,
+  isStarred,
+  onToggleStar,
+  onQuickReply,
+}: ThreadMessageCardProps) {
   const [expanded, setExpanded] = useState(false);
 
   const from = msg.recipients.find((r) => r.recipientType === "from");
@@ -25,8 +32,8 @@ export function ThreadMessageCard({ msg, onQuickReply }: ThreadMessageCardProps)
     .join("");
 
   return (
-    <article className="glass-panel w-full rounded-2xl p-6">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-subtle pb-4">
+    <article className="w-full border-b border-subtle px-6 py-5">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-foreground shadow-sm">
             {initials || "DK"}
@@ -37,9 +44,6 @@ export function ThreadMessageCard({ msg, onQuickReply }: ThreadMessageCardProps)
               {from?.emailAddress && (
                 <span className="text-xs text-secondary">&lt;{from.emailAddress}&gt;</span>
               )}
-              <span className="rounded-md bg-elevated px-2 py-0.5 text-[10px] font-medium text-secondary">
-                Kotak Masuk
-              </span>
             </div>
             <button
               type="button"
@@ -53,7 +57,7 @@ export function ThreadMessageCard({ msg, onQuickReply }: ThreadMessageCardProps)
             </button>
 
             {expanded && (
-              <div className="mt-2 space-y-1 rounded-xl border border-subtle bg-elevated p-3 text-xs text-secondary">
+              <div className="glass-panel mt-2 space-y-1 rounded-xl p-3 text-xs text-secondary">
                 <div>
                   <strong className="text-primary">Dari:</strong> {senderName} &lt;
                   {from?.emailAddress}&gt;
@@ -74,32 +78,49 @@ export function ThreadMessageCard({ msg, onQuickReply }: ThreadMessageCardProps)
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <time className="text-xs text-secondary">
+        <div className="flex items-center gap-1.5">
+          <time className="mr-1 text-xs text-secondary">
             {new Date(msg.receivedAt).toLocaleString("id-ID")}
           </time>
+          <button
+            type="button"
+            onClick={onToggleStar}
+            title={isStarred ? "Hapus bintang" : "Beri bintang"}
+            aria-label="Toggle bintang"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated active:scale-95"
+          >
+            <Star
+              strokeWidth={1.75}
+              className={`h-4 w-4 ${isStarred ? "fill-warning text-warning" : ""}`}
+            />
+          </button>
           <button
             type="button"
             onClick={onQuickReply}
             title="Balas"
             aria-label="Balas"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
           >
             <Reply className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
       </div>
 
-      {msg.bodyHtml ? (
-        <div
-          className="prose prose-sm max-w-none text-sm leading-relaxed text-primary"
-          dangerouslySetInnerHTML={{ __html: msg.bodyHtml }}
-        />
-      ) : (
-        <div className="whitespace-pre-wrap text-sm leading-relaxed text-primary">
-          {msg.bodyText || "(Tidak ada isi pesan)"}
-        </div>
-      )}
+      {/* Gmail-style Crisp Email Paper Sheet for HTML/Text Content */}
+      <div className="pl-[52px]">
+        {msg.bodyHtml ? (
+          <iframe
+            title={`Isi email ${msg.id}`}
+            sandbox=""
+            srcDoc={`<!doctype html><html><body style="margin:0;padding:24px;background:#ffffff;color:#0f172a;font-family:system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.6;">${msg.bodyHtml}</body></html>`}
+            className="min-h-[240px] w-full rounded-xl border border-subtle bg-surface"
+          />
+        ) : (
+          <div className="rounded-xl border border-subtle bg-surface p-5 whitespace-pre-wrap text-sm leading-relaxed text-primary">
+            {msg.bodyText || "(Tidak ada isi pesan)"}
+          </div>
+        )}
+      </div>
     </article>
   );
 }

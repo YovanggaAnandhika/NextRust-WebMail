@@ -1,19 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
+  ArrowLeft,
   Reply,
   ReplyAll,
   Forward,
-  Star,
   Trash2,
   MailOpen,
+  Archive,
+  AlertOctagon,
   ShieldCheck,
+  Printer,
   Send,
   X,
 } from "lucide-react";
 import { ThreadDetailData } from "@/lib/queries/thread";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { RichMailEditor } from "@/components/mail/RichMailEditor";
 import { ThreadMessageCard } from "@/components/mail/ThreadMessageCard";
 import { updateThreadFlagsAction } from "@/lib/actions/thread";
@@ -25,6 +28,7 @@ interface ThreadViewProps {
 }
 
 export function ThreadView({ model, mailboxId }: ThreadViewProps) {
+  const router = useRouter();
   const [replyMode, setReplyMode] = useState<"reply" | "forward" | null>(null);
   const [replyBodyHtml, setReplyBodyHtml] = useState("");
   const [replyBodyText, setReplyBodyText] = useState("");
@@ -60,144 +64,188 @@ export function ThreadView({ model, mailboxId }: ThreadViewProps) {
   };
 
   return (
-    <div className="w-full space-y-4">
-      <PageHeader
-        model={{
-          breadcrumbs: [
-            { label: "Webmail", href: "/inbox" },
-            { label: "Kotak Masuk", href: "/inbox" },
-            { label: model.subject || "(Tanpa Subjek)" },
-          ],
-          title: model.subject || "(Tanpa Subjek)",
-          description: `${model.messages.length} pesan dalam percakapan`,
-          backHref: "/inbox",
-        }}
-        actions={
-          <div className="flex items-center gap-1.5">
-            <span className="hidden items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 text-[11px] font-medium text-success sm:inline-flex">
-              <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.75} />
-              DKIM & TLS Terverifikasi
-            </span>
-            <button
-              type="button"
-              onClick={() => updateThreadFlagsAction({ threadId: model.id, toggleStar: true })}
-              title={model.isStarred ? "Hapus bintang" : "Beri bintang"}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-subtle bg-surface text-secondary hover:bg-elevated active:scale-95"
-            >
-              <Star
-                strokeWidth={1.75}
-                className={`h-4 w-4 ${model.isStarred ? "fill-warning text-warning" : ""}`}
-              />
-            </button>
-            <button
-              type="button"
-              onClick={() => updateThreadFlagsAction({ threadId: model.id, markRead: true })}
-              title="Tandai sudah dibaca"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-subtle bg-surface text-secondary hover:bg-elevated hover:text-primary active:scale-95"
-            >
-              <MailOpen className="h-4 w-4" strokeWidth={1.75} />
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                updateThreadFlagsAction({ threadId: model.id, moveToFolderSlug: "trash" })
-              }
-              title="Hapus ke Sampah"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-subtle bg-surface text-danger hover:bg-danger-soft active:scale-95"
-            >
-              <Trash2 className="h-4 w-4" strokeWidth={1.75} />
-            </button>
-          </div>
-        }
-      />
+    <div className="glass-panel min-h-full w-full rounded-none border-x-0 border-t-0 shadow-none">
+      {/* Gmail Top Action Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-subtle px-4 py-2">
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => router.push("/inbox")}
+            title="Kembali"
+            aria-label="Kembali"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
+          >
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              updateThreadFlagsAction({ threadId: model.id, moveToFolderSlug: "sent" })
+            }
+            title="Arsipkan"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
+          >
+            <Archive className="h-4 w-4" strokeWidth={1.75} />
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              updateThreadFlagsAction({ threadId: model.id, moveToFolderSlug: "spam" })
+            }
+            title="Laporkan spam"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
+          >
+            <AlertOctagon className="h-4 w-4" strokeWidth={1.75} />
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              updateThreadFlagsAction({ threadId: model.id, moveToFolderSlug: "trash" })
+            }
+            title="Hapus"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-secondary hover:bg-danger-soft hover:text-danger active:scale-95"
+          >
+            <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+          </button>
+          <div className="mx-1 h-5 w-px bg-subtle" />
+          <button
+            type="button"
+            onClick={() => updateThreadFlagsAction({ threadId: model.id, markRead: true })}
+            title="Tandai sudah dibaca"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
+          >
+            <MailOpen className="h-4 w-4" strokeWidth={1.75} />
+          </button>
+        </div>
 
-      <div className="space-y-3 px-6">
+        <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 text-[11px] font-medium text-success">
+          <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.75} />
+          DKIM & TLS Terverifikasi
+        </span>
+      </div>
+
+      {/* Gmail Subject & Label Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 pb-2 pt-5">
+        <div className="flex flex-wrap items-center gap-2.5 pl-[52px]">
+          <h1 className="text-xl font-semibold text-primary">
+            {model.subject || "(Tanpa Subjek)"}
+          </h1>
+          <span className="rounded-md bg-elevated px-2 py-0.5 text-[11px] font-medium text-secondary">
+            Kotak Masuk
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          title="Cetak semua"
+          className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary"
+        >
+          <Printer className="h-4 w-4" strokeWidth={1.75} />
+        </button>
+      </div>
+
+      {/* Message List */}
+      <div>
         {model.messages.map((msg) => (
           <ThreadMessageCard
             key={msg.id}
             msg={msg}
+            isStarred={model.isStarred}
+            onToggleStar={() =>
+              updateThreadFlagsAction({ threadId: model.id, toggleStar: true })
+            }
             onQuickReply={() => setReplyMode("reply")}
           />
         ))}
       </div>
 
-      {!replyMode ? (
-        <div className="flex flex-wrap items-center gap-2.5 px-6 pb-6 pt-1">
-          <button
-            type="button"
-            onClick={() => setReplyMode("reply")}
-            className="glass-panel inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-primary hover:bg-elevated active:scale-95"
-          >
-            <Reply className="h-4 w-4" strokeWidth={1.75} />
-            Balas
-          </button>
-          <button
-            type="button"
-            onClick={() => setReplyMode("reply")}
-            className="glass-panel inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-primary hover:bg-elevated active:scale-95"
-          >
-            <ReplyAll className="h-4 w-4" strokeWidth={1.75} />
-            Balas Semua
-          </button>
-          <button
-            type="button"
-            onClick={() => setReplyMode("forward")}
-            className="glass-panel inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-primary hover:bg-elevated active:scale-95"
-          >
-            <Forward className="h-4 w-4" strokeWidth={1.75} />
-            Teruskan
-          </button>
-        </div>
-      ) : (
-        <div className="px-6 pb-6">
-          <form onSubmit={handleSendInline} className="glass-panel w-full space-y-3 rounded-2xl p-5">
-          <div className="flex items-center justify-between border-b border-subtle pb-2.5">
-            <span className="text-xs font-semibold text-primary">
-              {replyMode === "forward"
-                ? `Teruskan: ${model.subject}`
-                : `Balas ke ${firstSender?.emailAddress ?? "pengirim"}`}
-            </span>
+      {/* Gmail Bottom Reply / Forward Area */}
+      <div className="px-6 py-5 pl-[76px]">
+        {!replyMode ? (
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              onClick={() => setReplyMode(null)}
-              title="Tutup"
-              className="flex h-7 w-7 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary"
+              onClick={() => setReplyMode("reply")}
+              className="inline-flex items-center gap-2 rounded-full border border-subtle bg-elevated px-5 py-2 text-xs font-semibold text-primary hover:bg-muted active:scale-95"
             >
-              <X className="h-4 w-4" />
+              <Reply className="h-4 w-4" strokeWidth={1.75} />
+              Balas
             </button>
-          </div>
-
-          {replyMode === "forward" && (
-            <input
-              type="text"
-              value={forwardTo}
-              onChange={(e) => setForwardTo(e.target.value)}
-              placeholder="Alamat penerima tujuan (pisahkan dengan koma)..."
-              className="w-full rounded-xl border border-subtle bg-elevated px-3.5 py-2 text-sm text-primary outline-none focus:border-accent"
-            />
-          )}
-
-          <RichMailEditor
-            placeholder="Tulis balasan Anda di sini..."
-            onChange={(html, text) => {
-              setReplyBodyHtml(html);
-              setReplyBodyText(text);
-            }}
-          />
-
-          <div className="flex justify-end">
             <button
-              type="submit"
-              disabled={sending}
-              className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2 text-xs font-semibold text-accent-foreground shadow-sm hover:opacity-90 disabled:opacity-50"
+              type="button"
+              onClick={() => setReplyMode("reply")}
+              className="inline-flex items-center gap-2 rounded-full border border-subtle bg-elevated px-5 py-2 text-xs font-semibold text-primary hover:bg-muted active:scale-95"
             >
-              <Send className="h-3.5 w-3.5" strokeWidth={1.75} />
-              {sending ? "Mengirim..." : "Kirim"}
+              <ReplyAll className="h-4 w-4" strokeWidth={1.75} />
+              Balas Semua
+            </button>
+            <button
+              type="button"
+              onClick={() => setReplyMode("forward")}
+              className="inline-flex items-center gap-2 rounded-full border border-subtle bg-elevated px-5 py-2 text-xs font-semibold text-primary hover:bg-muted active:scale-95"
+            >
+              <Forward className="h-4 w-4" strokeWidth={1.75} />
+              Teruskan
             </button>
           </div>
-        </form>
-        </div>
-      )}
+        ) : (
+          <form onSubmit={handleSendInline} className="glass-panel w-full space-y-3 rounded-2xl p-4">
+            <div className="flex items-center justify-between px-1">
+              <span className="inline-flex items-center gap-2 text-xs font-medium text-secondary">
+                <Reply className="h-3.5 w-3.5" />
+                {replyMode === "forward"
+                  ? `Teruskan: ${model.subject}`
+                  : `${firstSender?.displayName || firstSender?.emailAddress || "Pengirim"} (${firstSender?.emailAddress ?? ""})`}
+              </span>
+              <button
+                type="button"
+                onClick={() => setReplyMode(null)}
+                title="Buang draf balasan"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {replyMode === "forward" && (
+              <input
+                type="text"
+                value={forwardTo}
+                onChange={(e) => setForwardTo(e.target.value)}
+                placeholder="Alamat penerima tujuan (pisahkan dengan koma)..."
+                className="w-full rounded-xl border border-subtle bg-elevated px-3.5 py-2 text-sm text-primary outline-none focus:border-accent"
+              />
+            )}
+
+            <RichMailEditor
+              placeholder="Tulis balasan Anda di sini..."
+              onChange={(html, text) => {
+                setReplyBodyHtml(html);
+                setReplyBodyText(text);
+              }}
+            />
+
+            <div className="flex items-center justify-between pt-1">
+              <button
+                type="submit"
+                disabled={sending}
+                className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2 text-xs font-semibold text-accent-foreground shadow-sm hover:opacity-90 disabled:opacity-50"
+              >
+                <Send className="h-3.5 w-3.5" strokeWidth={1.75} />
+                {sending ? "Mengirim..." : "Kirim"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setReplyMode(null)}
+                title="Hapus draf"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-danger-soft hover:text-danger"
+              >
+                <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
     </div>
   );
 }
