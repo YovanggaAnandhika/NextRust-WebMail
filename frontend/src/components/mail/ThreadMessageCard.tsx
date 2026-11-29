@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { ChevronDown, Reply, Star } from "lucide-react";
 import { ThreadMessageItem } from "@/lib/queries/thread";
-import { useTheme } from "@/contexts/ThemeProvider";
 
 interface ThreadMessageCardProps {
   msg: ThreadMessageItem;
@@ -19,8 +18,6 @@ export function ThreadMessageCard({
   onQuickReply,
 }: ThreadMessageCardProps) {
   const [expanded, setExpanded] = useState(false);
-  const { theme } = useTheme();
-  const isDark = theme === "dark";
 
   const from = msg.recipients.find((r) => r.recipientType === "from");
   const toList = msg.recipients
@@ -109,17 +106,15 @@ export function ThreadMessageCard({
         </div>
       </div>
 
-      {/* Theme-Aware Sandboxed Email Content */}
+      {/* Theme-Aware Email Content */}
       <div className="pl-[52px]">
         {msg.bodyHtml ? (
-          <iframe
-            title={`Isi email ${msg.id}`}
-            sandbox=""
-            srcDoc={`<!doctype html><html><body style="margin:0;padding:8px 0;background:transparent;color:${isDark ? "#fafafa" : "#0f172a"};font-family:system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.6;">${msg.bodyHtml}</body></html>`}
-            className="min-h-[180px] w-full border-0 bg-transparent"
+          <div
+            className="text-sm leading-relaxed text-primary [&_a]:underline [&_p]:mb-3"
+            dangerouslySetInnerHTML={{ __html: msg.bodyHtml }}
           />
         ) : (
-          <div className="whitespace-pre-wrap py-2 text-sm leading-relaxed text-primary">
+          <div className="whitespace-pre-wrap py-1 text-sm leading-relaxed text-primary">
             {msg.bodyText || "(Tidak ada isi pesan)"}
           </div>
         )}
