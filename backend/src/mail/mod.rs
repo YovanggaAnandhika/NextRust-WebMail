@@ -17,10 +17,9 @@ pub async fn spawn_mail_listeners(config: Arc<AppConfig>, pool: PgPool) {
     let smtps_addr = config.smtps_addr.clone();
     let imap_addr = config.imap_addr.clone();
     let imaps_addr = config.imaps_addr.clone();
-    let host = config.mail_hostname.clone();
 
     tracing::info!(
-        "Mail listeners aktif (SMTPS: {smtps_addr}, IMAPS: {imaps_addr}, ClamAV: {})",
+        "Mail listeners aktif (SMTP: {inbound_addr}, Sub: {sub_addr}, SMTPS: {smtps_addr}, IMAP: {imap_addr}, IMAPS: {imaps_addr}, ClamAV: {})",
         config.clamav_addr
     );
 
@@ -29,6 +28,24 @@ pub async fn spawn_mail_listeners(config: Arc<AppConfig>, pool: PgPool) {
         Arc::clone(&config),
         pool.clone(),
     ));
-    tokio::spawn(smtp_submission::start_listener(sub_addr, host, pool.clone()));
-    tokio::spawn(imap_server::start_listener(imap_addr, pool));
+    tokio::spawn(smtp_submission::start_listener(
+        sub_addr,
+        Arc::clone(&config),
+        pool.clone(),
+    ));
+    tokio::spawn(smtp_submission::start_smtps_listener(
+        smtps_addr,
+        Arc::clone(&config),
+        pool.clone(),
+    ));
+    tokio::spawn(imap_server::start_listener(
+        imap_addr,
+        Arc::clone(&config),
+        pool.clone(),
+    ));
+    tokio::spawn(imap_server::start_imaps_listener(
+        imaps_addr,
+        Arc::clone(&config),
+        pool,
+    ));
 }
