@@ -10,8 +10,6 @@ mod seeders;
 mod storage;
 mod workers;
 
-use clap::Parser;
-use cli::{Cli, Commands};
 use config::AppConfig;
 use modules::auth::handler::AuthGrpcHandler;
 use modules::auth::repositories::AuthRepository;
@@ -52,84 +50,71 @@ async fn main() -> anyhow::Result<()> {
         .with_env_filter(EnvFilter::from_default_env().add_directive("info".parse()?))
         .init();
 
-    let cli = Cli::parse();
     let config = Arc::new(AppConfig::from_env());
+    let pool = db::create_pool(&config.database_url).await?;
 
-    match cli.command.unwrap_or(Commands::Serve) {
-        Commands::Migrate => {
-            let pool = db::create_pool(&config.database_url).await?;
-            db::migrator::run_migrations(&pool).await?;
-            tracing::info!("Migrasi database selesai.");
-        }
-        Commands::Seed => {
-            let pool = db::create_pool(&config.database_url).await?;
-            seeders::run_all(&pool).await?;
-            tracing::info!("Seeder database selesai.");
-        }
-        Commands::Serve => {
-            let pool = db::create_pool(&config.database_url).await?;
-            db::migrator::run_migrations(&pool).await?;
-
-            workers::spawn_background_workers(pool.clone());
-            mail::spawn_mail_listeners(Arc::clone(&config)).await;
-
-            let jwt = config.jwt_secret.clone();
-            let domain_repo = DomainRepository::new(pool.clone());
-            let mailbox_repo = MailboxRepository::new(pool.clone());
-
-            let auth_handler = AuthGrpcHandler::new(
-                AuthService::new(AuthRepository::new(pool.clone()), jwt.clone()),
-                jwt.clone(),
-            );
-            let role_handler = RoleGrpcHandler::new(
-                RoleService::new(RoleRepository::new(pool.clone())),
-                jwt.clone(),
-            );
-            let perm_handler = PermissionGrpcHandler::new(
-                PermissionService::new(PermissionRepository::new(pool.clone())),
-                jwt.clone(),
-            );
-            let domain_handler = DomainGrpcHandler::new(
-                DomainService::new(domain_repo.clone(), config.master_encryption_key.clone()),
-                jwt.clone(),
-            );
-            let mailbox_handler = MailboxGrpcHandler::new(
-                MailboxService::new(mailbox_repo.clone(), domain_repo),
-                jwt.clone(),
-            );
-            let message_handler = MessageGrpcHandler::new(
-                MessageService::new(
-                    MessageRepository::new(pool.clone()),
-                    mailbox_repo,
-                    config.master_encryption_key.clone(),
-                    config.storage_root.clone(),
-                ),
-                jwt.clone(),
-            );
-            let queue_handler = QueueGrpcHandler::new(
-                QueueService::new(QueueRepository::new(pool)),
-                jwt,
-            );
-
-            let addr: SocketAddr = config.grpc_addr.parse()?;
-            let reflection = tonic_reflection::server::Builder::configure()
-                .register_encoded_file_descriptor_set(proto::FILE_DESCRIPTOR_SET)
-                .build_v1()?;
-
-            tracing::info!("DKAMAIL Pure gRPC Server berjalan di {addr}");
-            Server::builder()
-                .add_service(reflection)
-                .add_service(AuthServiceServer::new(auth_handler))
-                .add_service(RoleServiceServer::new(role_handler))
-                .add_service(PermissionServiceServer::new(perm_handler))
-                .add_service(DomainServiceServer::new(domain_handler))
-                .add_service(MailboxServiceServer::new(mailbox_handler))
-                .add_service(MessageServiceServer::new(message_handler))
-                .add_service(QueueServiceServer::new(queue_handler))
-                .serve_with_shutdown(addr, shutdown_signal())
-                .await?;
-        }
+    if cli::try_handle_cli(&pool).await? {
+        return Ok(());
     }
+
+    workers::spawn_background_workers(pool.clone());
+    mail::spawn_mail_listeners(Arc::clone(&config)).await;
+
+    let jwt = config.jwt_secret.clone();
+    let domain_repo = DomainRepository::new(pool.clone());
+    let mailbox_repo = MailboxRepository::new(pool.clone());
+
+    let auth_handler = AuthGrpcHandler::new(
+        AuthService::new(AuthRepository::new(pool.clone()), jwt.clone()),
+        jwt.clone(),
+    );
+    let role_handler = RoleGrpcHandler::new(
+        RoleService::new(RoleRepository::new(pool.clone())),
+        jwt.clone(),
+    );
+    let perm_handler = PermissionGrpcHandler::new(
+        PermissionService::new(PermissionRepository::new(pool.clone())),
+        jwt.clone(),
+    );
+    let domain_handler = DomainGrpcHandler::new(
+        DomainService::new(domain_repo.clone(), config.master_encryption_key.clone()),
+        jwt.clone(),
+    );
+    let mailbox_handler = MailboxGrpcHandler::new(
+        MailboxService::new(mailbox_repo.clone(), domain_repo),
+        jwt.clone(),
+    );
+    let message_handler = MessageGrpcHandler::new(
+        MessageService::new(
+            MessageRepository::new(pool.clone()),
+            mailbox_repo,
+            config.master_encryption_key.clone(),
+            config.storage_root.clone(),
+        ),
+        jwt.clone(),
+    );
+    let queue_handler = QueueGrpcHandler::new(
+        QueueService::new(QueueRepository::new(pool)),
+        jwt,
+    );
+
+    let addr: SocketAddr = config.grpc_addr.parse()?;
+    let reflection = tonic_reflection::server::Builder::configure()
+        .register_encoded_file_descriptor_set(proto::FILE_DESCRIPTOR_SET)
+        .build_v1()?;
+
+    tracing::info!("DKAMAIL Pure gRPC Server berjalan di {addr}");
+    Server::builder()
+        .add_service(reflection)
+        .add_service(AuthServiceServer::new(auth_handler))
+        .add_service(RoleServiceServer::new(role_handler))
+        .add_service(PermissionServiceServer::new(perm_handler))
+        .add_service(DomainServiceServer::new(domain_handler))
+        .add_service(MailboxServiceServer::new(mailbox_handler))
+        .add_service(MessageServiceServer::new(message_handler))
+        .add_service(QueueServiceServer::new(queue_handler))
+        .serve_with_shutdown(addr, shutdown_signal())
+        .await?;
 
     Ok(())
 }

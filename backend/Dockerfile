@@ -22,4 +22,4 @@ EXPOSE 50051 25 465 587 143 993
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD ["nc", "-z", "127.0.0.1", "50051"]
 
-CMD ["/home/app/dkamail-backend", "serve"]
+CMD ["/home/app/dkamail-backend"]
