@@ -37,6 +37,7 @@ message ListThreadsRequest {
   string search_query = 3;
   uint32 page = 4;
   uint32 per_page = 5;
+  string filter_mode = 6;
 }
 
 message ListThreadsResponse {
@@ -79,4 +80,19 @@ message UpdateThreadFlagsRequest {
 
 message UpdateThreadFlagsResponse {
   bool success = 1;
+}
+
+message BulkUpdateThreadFlagsRequest {
+  repeated string thread_ids = 1;
+  bool mark_read = 2;
+  bool toggle_star = 3;
+  string move_to_folder_slug = 4;
+}
+
+message GetFolderCountsRequest {
+  string mailbox_id = 1;
+}
+
+message GetFolderCountsResponse {
+  map<string, int32> unread_counts = 1;
 }

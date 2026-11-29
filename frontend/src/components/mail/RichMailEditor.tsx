@@ -156,7 +156,10 @@ export function RichMailEditor({
       </div>
 
       {mode === "visual" && (
-        <div className="bg-surface/60 p-3.5 text-sm text-primary">
+        <div
+          onClick={() => editor?.chain().focus().run()}
+          className="cursor-text bg-surface/60 p-3.5 text-sm text-primary"
+        >
           <EditorContent editor={editor} />
         </div>
       )}

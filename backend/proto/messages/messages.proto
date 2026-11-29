@@ -9,4 +9,6 @@ service MessageService {
   rpc GetThread(GetThreadRequest) returns (GetThreadResponse);
   rpc SendMail(SendMailRequest) returns (SendMailResponse);
   rpc UpdateThreadFlags(UpdateThreadFlagsRequest) returns (UpdateThreadFlagsResponse);
+  rpc BulkUpdateThreadFlags(BulkUpdateThreadFlagsRequest) returns (UpdateThreadFlagsResponse);
+  rpc GetFolderCounts(GetFolderCountsRequest) returns (GetFolderCountsResponse);
 }
