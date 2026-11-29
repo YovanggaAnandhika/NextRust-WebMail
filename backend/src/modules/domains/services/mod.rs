@@ -141,47 +141,4 @@ impl DomainService {
             dns_records: updated_records,
         })
     }
-
-    pub async fn sync_cloudflare_dns(&self, domain_id: Uuid, api_token: &str) -> AppResult<i32> {
-        let domain = self
-            .repo
-            .find_by_id(domain_id)
-            .await?
-            .ok_or_else(|| AppError::NotFound("Domain tidak ditemukan".into()))?;
-        let zone_id = domain
-            .cloudflare_zone_id
-            .ok_or_else(|| AppError::InvalidInput("Cloudflare Zone ID belum diisi".into()))?;
-        if api_token.trim().is_empty() {
-            return Err(AppError::InvalidInput("Cloudflare API Token wajib diisi".into()));
-        }
-
-        let records = self.repo.list_dns_records(domain_id).await?;
-        let http = reqwest::Client::new();
-        let url = format!("https://api.cloudflare.com/client/v4/zones/{zone_id}/dns_records");
-        let mut synced = 0_i32;
-
-        for rec in records {
-            let mut body = serde_json::json!({
-                "type": rec.record_type,
-                "name": rec.host_name,
-                "content": rec.record_value,
-                "proxied": rec.proxied,
-                "ttl": 300
-            });
-            if let Some(prio) = rec.priority {
-                body["priority"] = serde_json::json!(prio);
-            }
-            let resp = http
-                .post(&url)
-                .bearer_auth(api_token.trim())
-                .json(&body)
-                .send()
-                .await
-                .map_err(|e| AppError::Internal(format!("Gagal menghubungi Cloudflare: {e}")))?;
-            if resp.status().is_success() {
-                synced += 1;
-            }
-        }
-        Ok(synced)
-    }
 }

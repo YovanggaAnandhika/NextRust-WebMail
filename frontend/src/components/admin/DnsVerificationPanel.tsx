@@ -31,7 +31,7 @@ export function DnsVerificationPanel({ model }: DnsVerificationPanelProps) {
           ],
           title: domain.name,
           description:
-            "Salin record di bawah ke Cloudflare DNS (pastikan Proxy status OFF / DNS Only untuk mail).",
+            "Salin record DNS di bawah ke penyedia DNS domain Anda (pastikan Proxy OFF / DNS Only untuk mail host).",
           backHref: "/apps/domains",
         }}
         actions={

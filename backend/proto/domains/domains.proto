@@ -8,5 +8,4 @@ service DomainService {
   rpc ListDomains(ListDomainsRequest) returns (ListDomainsResponse);
   rpc CreateDomain(CreateDomainRequest) returns (DomainItem);
   rpc VerifyDomainDns(VerifyDomainDnsRequest) returns (DomainItem);
-  rpc SyncCloudflareDns(SyncCloudflareDnsRequest) returns (SyncCloudflareDnsResponse);
 }

@@ -33,9 +33,9 @@ export function DomainTable({ model }: DomainTableProps) {
         model={{
           breadcrumbs: [
             { label: "Admin Console", href: "/apps/domains" },
-            { label: "Domain & DNS Cloudflare" },
+            { label: "Domain & DNS" },
           ],
-          title: "Domain & DNS Cloudflare",
+          title: "Domain & DNS",
           description: "Kelola domain mail server, record MX/SPF/DKIM/DMARC, dan verifikasi DNS.",
           backHref: "/inbox",
         }}

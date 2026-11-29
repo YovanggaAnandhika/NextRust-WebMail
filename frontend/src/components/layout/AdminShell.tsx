@@ -13,7 +13,7 @@ const ADMIN_GROUPS: ShellNavGroup[] = [
       {
         key: "domains",
         label: "Domain & DNS",
-        desc: "Cloudflare MX, SPF, DKIM",
+        desc: "MX, SPF, DKIM, DMARC",
         href: "/apps/domains",
         icon: <Globe className="h-4 w-4" strokeWidth={1.75} />,
       },

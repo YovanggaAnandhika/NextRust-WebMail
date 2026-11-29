@@ -31,14 +31,14 @@ export default function CreateDomainPage() {
             ],
             title: "Tambah Domain Mail Server",
             description:
-              "Sistem otomatis membuat kunci DKIM RSA-2048 dan daftar record DNS Cloudflare.",
+              "Sistem otomatis membuat kunci DKIM RSA-2048 dan record DNS standar (A, MX, SPF, DKIM, DMARC).",
             backHref: "/apps/domains",
           }}
         />
 
         <form
           action={handleSubmit}
-          className="w-full space-y-4 rounded-xl border border-subtle bg-surface p-6 shadow-sm"
+          className="glass-panel w-full space-y-4 rounded-2xl p-6"
         >
           {error && (
             <div className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
@@ -78,22 +78,11 @@ export default function CreateDomainPage() {
             />
           </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-primary">
-              Cloudflare Zone ID (Opsional)
-            </label>
-            <input
-              name="cloudflareZoneId"
-              placeholder="zone_id_dari_dashboard_cloudflare"
-              className="w-full rounded-lg border border-subtle bg-app px-3 py-2 text-sm text-primary outline-none focus:border-accent"
-            />
-          </div>
-
           <div className="flex justify-end">
             <button
               type="submit"
               disabled={loading}
-              className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition hover:opacity-90 disabled:opacity-50"
+              className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition hover:opacity-90 disabled:opacity-50"
             >
               {loading ? "Menyimpan..." : "Buat Domain & Generate DKIM"}
             </button>
