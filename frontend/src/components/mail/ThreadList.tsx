@@ -11,7 +11,6 @@ import {
   MailOpen,
   Archive,
   Trash2,
-  SlidersHorizontal,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ThreadListModel, ThreadListParams } from "@/lib/models/ThreadModel";
@@ -72,17 +71,18 @@ export function ThreadList({ model }: ThreadListProps) {
         actions={
           <Link
             href={`/${vm.folderSlug}`}
-            className="inline-flex items-center gap-2 rounded-lg border border-subtle bg-elevated px-3.5 py-2 text-xs font-medium text-primary transition hover:bg-muted"
+            title="Muat ulang"
+            aria-label="Muat ulang"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-subtle bg-surface text-secondary transition hover:bg-elevated hover:text-primary"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Muat Ulang
+            <RefreshCw className="h-4 w-4" />
           </Link>
         }
       />
 
-      {/* Search & Filter Chips Panel */}
-      <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-subtle bg-surface px-4 py-3 shadow-sm">
-        <div className="flex min-w-[240px] flex-1 items-center rounded-lg border border-subtle bg-elevated px-3 py-2">
+      {/* Flat Search & Filter Chips Toolbar */}
+      <div className="flex w-full flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-[240px] max-w-md flex-1 items-center rounded-xl border border-subtle bg-surface px-3.5 py-2">
           <Search className="mr-2 h-4 w-4 text-secondary" />
           <input
             type="text"
@@ -93,11 +93,7 @@ export function ThreadList({ model }: ThreadListProps) {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 text-xs text-secondary">
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            Filter:
-          </span>
+        <div className="flex flex-wrap items-center gap-1.5">
           {[
             { id: "all", label: "Semua" },
             { id: "unread", label: "Belum Dibaca" },
@@ -107,10 +103,10 @@ export function ThreadList({ model }: ThreadListProps) {
               key={chip.id}
               type="button"
               onClick={() => setFilterMode(chip.id as "all" | "unread" | "starred")}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+              className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
                 filterMode === chip.id
                   ? "bg-accent text-accent-foreground"
-                  : "border border-subtle bg-elevated text-secondary hover:text-primary"
+                  : "border border-subtle bg-surface text-secondary hover:bg-elevated hover:text-primary"
               }`}
             >
               {chip.label}
@@ -119,9 +115,9 @@ export function ThreadList({ model }: ThreadListProps) {
         </div>
       </div>
 
-      {/* Gmail-Style Category Tabs & Bulk Toolbar */}
-      <div className="w-full overflow-hidden rounded-xl border border-subtle bg-surface shadow-sm">
-        <div className="flex flex-wrap items-center justify-between border-b border-subtle bg-elevated px-4">
+      {/* Gmail-Style Category Tabs & List */}
+      <div className="w-full overflow-hidden rounded-xl border border-subtle bg-surface">
+        <div className="flex flex-wrap items-center justify-between border-b border-subtle px-4">
           <div className="flex items-center gap-1">
             {CATEGORY_TABS.map((tab) => (
               <button
@@ -139,12 +135,13 @@ export function ThreadList({ model }: ThreadListProps) {
             ))}
           </div>
 
-          <div className="flex items-center gap-1.5 py-2">
+          <div className="flex items-center gap-1 py-2">
             <button
               type="button"
               onClick={toggleSelectAll}
               title="Pilih Semua"
-              className="rounded-lg p-1.5 text-secondary transition hover:bg-muted hover:text-primary"
+              aria-label="Pilih Semua"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-secondary transition hover:bg-elevated hover:text-primary"
             >
               {allSelected ? (
                 <CheckSquare className="h-4 w-4 text-accent" />
@@ -155,26 +152,29 @@ export function ThreadList({ model }: ThreadListProps) {
             {selectedIds.length > 0 && (
               <>
                 <span className="px-1.5 text-xs font-medium text-accent">
-                  {selectedIds.length} dipilih
+                  {selectedIds.length}
                 </span>
                 <button
                   type="button"
                   title="Tandai sudah dibaca"
-                  className="rounded-lg p-1.5 text-secondary transition hover:bg-muted hover:text-primary"
+                  aria-label="Tandai sudah dibaca"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-secondary transition hover:bg-elevated hover:text-primary"
                 >
                   <MailOpen className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   title="Arsipkan"
-                  className="rounded-lg p-1.5 text-secondary transition hover:bg-muted hover:text-primary"
+                  aria-label="Arsipkan"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-secondary transition hover:bg-elevated hover:text-primary"
                 >
                   <Archive className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   title="Pindahkan ke Sampah"
-                  className="rounded-lg p-1.5 text-danger transition hover:bg-danger-soft"
+                  aria-label="Pindahkan ke Sampah"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-danger transition hover:bg-danger-soft"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -207,6 +207,7 @@ export function ThreadList({ model }: ThreadListProps) {
                   <button
                     type="button"
                     onClick={() => toggleItem(item.id)}
+                    aria-label="Pilih percakapan"
                     className="shrink-0 text-secondary hover:text-primary"
                   >
                     {checked ? (

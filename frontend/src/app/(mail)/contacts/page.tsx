@@ -27,8 +27,8 @@ export default function ContactsPage() {
           }
         />
 
-        <div className="flex w-full items-center rounded-xl border border-subtle bg-surface px-4 py-3 shadow-sm">
-          <Search className="mr-2.5 h-4 w-4 text-secondary" />
+        <div className="flex w-full max-w-md items-center rounded-xl border border-subtle bg-surface px-3.5 py-2">
+          <Search className="mr-2 h-4 w-4 text-secondary" />
           <input
             type="text"
             placeholder="Cari nama atau email kontak..."

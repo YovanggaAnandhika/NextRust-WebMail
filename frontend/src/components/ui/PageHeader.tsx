@@ -19,7 +19,7 @@ export function PageHeader({ model, actions }: PageHeaderProps) {
   const router = useRouter();
 
   return (
-    <div className="w-full space-y-3 rounded-xl border border-subtle bg-surface px-5 py-4 shadow-sm">
+    <div className="w-full space-y-2 border-b border-subtle pb-4">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs">
         {vm.breadcrumbs.map((crumb, idx) => {
           const isLast = idx === vm.breadcrumbs.length - 1;
@@ -44,12 +44,13 @@ export function PageHeader({ model, actions }: PageHeaderProps) {
       </nav>
 
       <div className="flex w-full flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => (vm.backHref ? router.push(vm.backHref) : router.back())}
             title="Kembali"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-subtle bg-elevated text-primary transition hover:bg-muted"
+            aria-label="Kembali"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-subtle bg-surface text-primary transition hover:bg-elevated"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
