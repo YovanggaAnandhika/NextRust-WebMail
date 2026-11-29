@@ -15,16 +15,13 @@ import {
   Users,
   Bell,
   Mail,
-  Send,
-  FileText,
-  AlertOctagon,
-  Clock,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ThreadListModel, ThreadListParams } from "@/lib/models/ThreadModel";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PaginationBar } from "@/components/ui/PaginationBar";
 import { ThreadRow } from "@/components/mail/ThreadRow";
+import { FolderIcon } from "@/components/mail/FolderIcon";
 import { bulkUpdateThreadFlagsAction } from "@/lib/actions/thread";
 
 interface ThreadListProps {
@@ -36,25 +33,6 @@ const INBOX_TABS = [
   { id: "social", label: "Sosial", icon: Users },
   { id: "updates", label: "Pembaruan", icon: Bell },
 ];
-
-function FolderIcon({ slug, className }: { slug: string; className: string }) {
-  switch (slug) {
-    case "outbox":
-      return <Clock className={className} strokeWidth={1.75} />;
-    case "sent":
-      return <Send className={className} strokeWidth={1.75} />;
-    case "drafts":
-      return <FileText className={className} strokeWidth={1.75} />;
-    case "spam":
-      return <AlertOctagon className={className} strokeWidth={1.75} />;
-    case "trash":
-      return <Trash2 className={className} strokeWidth={1.75} />;
-    case "starred":
-      return <Star className={className} strokeWidth={1.75} />;
-    default:
-      return <Inbox className={className} strokeWidth={1.75} />;
-  }
-}
 
 export function ThreadList({ model }: ThreadListProps) {
   const vm = useMemo(
