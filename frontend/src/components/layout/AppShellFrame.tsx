@@ -152,12 +152,12 @@ export function AppShellFrame({
         <aside
           className={`glass-panel shrink-0 flex-col justify-between overflow-y-auto transition-all duration-200 ${
             mobileOpen
-              ? "fixed inset-y-3 left-3 z-50 flex w-72 rounded-2xl p-4 shadow-2xl md:static md:inset-auto md:z-auto md:h-full md:rounded-none md:border-y-0 md:border-l-0 md:shadow-none"
+              ? "fixed inset-y-0 left-0 z-50 flex w-72 rounded-none border-y-0 border-l-0 p-4 shadow-2xl md:static md:inset-auto md:z-auto md:h-full md:shadow-none"
               : "hidden md:flex md:h-full md:border-y-0 md:border-l-0"
           } ${collapsed ? "md:w-[76px] md:px-2.5 md:py-4" : "md:w-72 md:p-4"}`}
         >
-          <div className="space-y-6">
-            <div className="flex items-center justify-between md:hidden">
+          <div>
+            <div className="mb-5 flex items-center justify-between md:hidden">
               <div className="flex items-center gap-2">
                 <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent text-accent-foreground">
                   {brandIcon}
@@ -173,7 +173,8 @@ export function AppShellFrame({
                 <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
             </div>
-            {cta && (
+            <div className="space-y-6">
+              {cta && (
               <Link
                 href={cta.href}
                 onClick={() => setMobileOpen(false)}
@@ -234,6 +235,7 @@ export function AppShellFrame({
                 </nav>
               </div>
             ))}
+            </div>
           </div>
 
           <div className={collapsed ? "md:hidden" : ""}>{footer}</div>
