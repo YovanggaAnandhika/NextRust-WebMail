@@ -40,3 +40,16 @@ export function createGrpcClient<T extends grpc.Client>(
     grpc.credentials.createInsecure(),
   );
 }
+
+export function getDkamailServiceClient<T extends grpc.Client>(
+  relativeProtoPath: string,
+  namespace: string,
+  serviceName: string,
+): T {
+  const pkg = loadProtoPackage(relativeProtoPath);
+  const root = pkg.dkamail as unknown as Record<
+    string,
+    Record<string, new (addr: string, creds: grpc.ChannelCredentials) => T>
+  >;
+  return createGrpcClient(root[namespace][serviceName]);
+}

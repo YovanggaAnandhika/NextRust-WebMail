@@ -25,11 +25,11 @@ export class ComposeModel {
     this.inReplyTo = config.inReplyTo;
   }
 
-  validate(): string | null {
-    if (this.toAddresses.length === 0) {
+  validateInput(toAddresses: string[], subject: string): string | null {
+    if (toAddresses.length === 0) {
       return "Minimal satu alamat penerima wajib diisi";
     }
-    if (!this.subject.trim()) {
+    if (!subject.trim()) {
       return "Subjek email wajib diisi";
     }
     return null;

@@ -2,7 +2,7 @@
 
 import * as grpc from "@grpc/grpc-js";
 import { createAuthMetadata } from "@/lib/grpc/client";
-import { createGrpcClient, loadProtoPackage } from "@/lib/grpc/services";
+import { getDkamailServiceClient } from "@/lib/grpc/services";
 import { getSessionToken } from "@/lib/auth/session";
 
 interface GrpcMessageClient extends grpc.Client {
@@ -37,13 +37,11 @@ export async function sendMailAction(payload: {
   }
 
   try {
-    const pkg = loadProtoPackage("messages/messages.proto");
-    const dkamail = pkg.dkamail as {
-      messages: {
-        MessageService: new (addr: string, creds: grpc.ChannelCredentials) => GrpcMessageClient;
-      };
-    };
-    const client = createGrpcClient(dkamail.messages.MessageService);
+    const client = getDkamailServiceClient<GrpcMessageClient>(
+      "messages/messages.proto",
+      "messages",
+      "MessageService",
+    );
     const md = createAuthMetadata(token);
 
     await new Promise<void>((resolve, reject) => {

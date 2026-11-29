@@ -1,0 +1,83 @@
+"use server";
+
+import * as grpc from "@grpc/grpc-js";
+import { redirect } from "next/navigation";
+import { createAuthMetadata } from "@/lib/grpc/client";
+import { getDkamailServiceClient } from "@/lib/grpc/services";
+import { getSessionToken } from "@/lib/auth/session";
+
+interface GrpcDomainMutClient extends grpc.Client {
+  CreateDomain(
+    req: {
+      name: string;
+      mail_host: string;
+      mail_server_ip: string;
+      cloudflare_zone_id: string;
+    },
+    md: grpc.Metadata,
+    cb: (err: grpc.ServiceError | null, res?: { id: string }) => void,
+  ): void;
+  VerifyDomainDns(
+    req: { domain_id: string },
+    md: grpc.Metadata,
+    cb: (err: grpc.ServiceError | null, res?: { id: string }) => void,
+  ): void;
+}
+
+export async function createDomainAction(formData: FormData): Promise<{ error?: string }> {
+  const token = await getSessionToken();
+  if (!token) return { error: "Sesi berakhir" };
+
+  const name = String(formData.get("name") ?? "").trim();
+  const mailHost = String(formData.get("mailHost") ?? "").trim();
+  const mailServerIp = String(formData.get("mailServerIp") ?? "").trim();
+  const cloudflareZoneId = String(formData.get("cloudflareZoneId") ?? "").trim();
+
+  let createdId = "";
+  try {
+    const client = getDkamailServiceClient<GrpcDomainMutClient>(
+      "domains/domains.proto",
+      "domains",
+      "DomainService",
+    );
+    const md = createAuthMetadata(token);
+
+    createdId = await new Promise<string>((resolve, reject) => {
+      client.CreateDomain(
+        {
+          name,
+          mail_host: mailHost,
+          mail_server_ip: mailServerIp,
+          cloudflare_zone_id: cloudflareZoneId,
+        },
+        md,
+        (err, res) => {
+          if (err || !res) reject(err ?? new Error("Gagal menambah domain"));
+          else resolve(res.id);
+        },
+      );
+    });
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Gagal menambah domain" };
+  }
+
+  redirect(`/apps/domains/${createdId}`);
+}
+
+export async function verifyDomainDnsAction(domainId: string): Promise<void> {
+  const token = await getSessionToken();
+  if (!token) return;
+
+  const client = getDkamailServiceClient<GrpcDomainMutClient>(
+    "domains/domains.proto",
+    "domains",
+    "DomainService",
+  );
+  const md = createAuthMetadata(token);
+
+  await new Promise<void>((resolve) => {
+    client.VerifyDomainDns({ domain_id: domainId }, md, () => resolve());
+  });
+
+  redirect(`/apps/domains/${domainId}`);
+}

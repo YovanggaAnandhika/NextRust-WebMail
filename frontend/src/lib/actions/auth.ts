@@ -4,7 +4,7 @@ import * as grpc from "@grpc/grpc-js";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SESSION_COOKIE_NAME } from "@/lib/auth/session";
-import { createGrpcClient, loadProtoPackage } from "@/lib/grpc/services";
+import { getDkamailServiceClient } from "@/lib/grpc/services";
 
 interface GrpcAuthClient extends grpc.Client {
   Login(
@@ -22,11 +22,11 @@ export async function loginAction(formData: FormData): Promise<{ error?: string 
   }
 
   try {
-    const pkg = loadProtoPackage("auth/auth.proto");
-    const dkamail = pkg.dkamail as {
-      auth: { AuthService: new (addr: string, creds: grpc.ChannelCredentials) => GrpcAuthClient };
-    };
-    const client = createGrpcClient(dkamail.auth.AuthService);
+    const client = getDkamailServiceClient<GrpcAuthClient>(
+      "auth/auth.proto",
+      "auth",
+      "AuthService",
+    );
 
     const token = await new Promise<string>((resolve, reject) => {
       client.Login({ email, password }, (err, res) => {
