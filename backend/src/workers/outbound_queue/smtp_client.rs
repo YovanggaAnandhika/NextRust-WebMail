@@ -22,7 +22,7 @@ pub async fn send_via_mx_smtp(
     read_smtp_reply(&mut reader).await?;
     let caps = send_cmd(&mut reader, &format!("EHLO {helo_host}")).await?;
 
-    if caps.to_uppercase().contains("STARTTLS") {
+    if caps.1.to_uppercase().contains("STARTTLS") {
         if let Ok((220, _)) = send_cmd(&mut reader, "STARTTLS").await {
             let tcp = reader.into_inner();
             if let Ok(connector) = build_opportunistic_tls_connector() {
