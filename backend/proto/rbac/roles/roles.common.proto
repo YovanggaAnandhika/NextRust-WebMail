@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package dkamail.rbac.roles;
+
+message RoleItem {
+  string id = 1;
+  string code = 2;
+  string name = 3;
+  string scope = 4;
+  string description = 5;
+  bool is_system = 6;
+  repeated string permission_codes = 7;
+}
+
+message ListRolesRequest {
+  string scope = 1;
+  uint32 page = 2;
+  uint32 per_page = 3;
+}
+
+message ListRolesResponse {
+  repeated RoleItem items = 1;
+  int64 total = 2;
+}
+
+message CreateRoleRequest {
+  string code = 1;
+  string name = 2;
+  string scope = 3;
+  string description = 4;
+  repeated string permission_codes = 5;
+}
+
+message AssignUserRoleRequest {
+  string user_id = 1;
+  string role_id = 2;
+}
+
+message AssignUserRoleResponse {
+  bool success = 1;
+}

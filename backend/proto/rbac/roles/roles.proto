@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package dkamail.rbac.roles;
+
+import "rbac/roles/roles.common.proto";
+
+service RoleService {
+  rpc ListRoles(ListRolesRequest) returns (ListRolesResponse);
+  rpc CreateRole(CreateRoleRequest) returns (RoleItem);
+  rpc AssignUserRole(AssignUserRoleRequest) returns (AssignUserRoleResponse);
+}

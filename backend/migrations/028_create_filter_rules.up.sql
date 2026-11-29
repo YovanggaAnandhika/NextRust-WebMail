@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS filter_rules (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    mailbox_id UUID NOT NULL REFERENCES mailboxes(id) ON DELETE CASCADE,
+    name VARCHAR(128) NOT NULL,
+    priority INTEGER NOT NULL DEFAULT 100,
+    match_all BOOLEAN NOT NULL DEFAULT TRUE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
