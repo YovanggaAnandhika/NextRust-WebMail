@@ -65,7 +65,7 @@ async fn main() -> anyhow::Result<()> {
         return Ok(());
     }
 
-    workers::spawn_background_workers(pool.clone());
+    workers::spawn_background_workers(pool.clone(), Arc::clone(&config));
     mail::spawn_mail_listeners(Arc::clone(&config), pool.clone()).await;
 
     let jwt = config.jwt_secret.clone();

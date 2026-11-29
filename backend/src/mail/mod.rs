@@ -5,6 +5,7 @@ pub mod imap_server;
 pub mod mime;
 pub mod smtp_inbound;
 pub mod smtp_submission;
+pub mod tls;
 
 use crate::config::AppConfig;
 use sqlx::PgPool;
