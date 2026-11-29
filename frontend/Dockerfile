@@ -1,18 +1,31 @@
-FROM oven/bun:1.4-alpine AS builder
-WORKDIR /home/app
+# Stage 1: Install dependencies and build with Bun
+FROM oven/bun:latest AS builder
+WORKDIR /app
 COPY frontend/package.json frontend/bun.lock* ./
 RUN bun install --frozen-lockfile || bun install
-COPY frontend ./
-COPY backend/proto /home/proto
+
+COPY frontend/ .
+COPY backend/proto /backend/proto
+RUN mkdir -p /app/public
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV NODE_ENV=production
 RUN bun run build
 
-FROM node:22-alpine AS runner
-WORKDIR /home/app
+# Stage 2: Minimal Bun Standalone Runner
+FROM oven/bun:1-alpine AS runner
+WORKDIR /app
+
 ENV NODE_ENV=production
-COPY --from=builder /home/app/.next/standalone ./
-COPY --from=builder /home/app/.next/static ./.next/static
-COPY --from=builder /home/app/public ./public
-COPY --from=builder /home/proto /home/proto
-ENV PROTO_DIR=/home/proto
-EXPOSE 3000
-CMD ["node", "server.js"]
+ENV PORT=80
+ENV HOSTNAME="0.0.0.0"
+ENV PROTO_DIR=/backend/proto
+
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /backend/proto /backend/proto
+
+EXPOSE 80
+
+CMD ["bun", "."]

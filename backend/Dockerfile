@@ -1,16 +1,25 @@
-FROM rust:1.86-alpine AS builder
+# Stage 1: Build Rust gRPC & Mail Server
+FROM yovanggaanandhika/rust:latest AS builder
 WORKDIR /home/app
-RUN apk add --no-cache musl-dev protobuf-dev pkgconfig openssl-dev
-COPY Cargo.toml Cargo.lock* build.rs ./
-COPY proto ./proto
-COPY migrations ./migrations
-COPY src ./src
-RUN cargo build --release
 
-FROM alpine:3.21
+# Cache dependency compilation separately from application source & proto changes.
+COPY Cargo.toml Cargo.lock* ./
+RUN mkdir -p src && printf 'fn main() {}\n' > src/main.rs && printf 'fn main() {}\n' > build.rs && cargo build --release
+
+COPY . .
+RUN touch build.rs src/main.rs && cargo build --release
+
+# Stage 2: Runtime Image
+FROM alpine:3.21 AS runtime
 WORKDIR /home/app
-RUN apk add --no-cache ca-certificates tzdata
-COPY --from=builder /home/app/target/release/dkamail-backend /usr/local/bin/dkamail-backend
-COPY --from=builder /home/app/proto ./proto
+
+RUN apk add --no-cache ca-certificates libgcc openssl tzdata
+
+COPY --from=builder /home/app/target/release/dkamail-backend /home/app/dkamail-backend
+
 EXPOSE 50051 25 465 587 143 993
-CMD ["dkamail-backend", "serve"]
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD ["nc", "-z", "127.0.0.1", "50051"]
+
+CMD ["/home/app/dkamail-backend", "serve"]

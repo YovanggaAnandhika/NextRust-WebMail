@@ -1,105 +1,187 @@
+name: dkamail_production
+
 services:
-  npm:
+  nginx:
     image: jc21/nginx-proxy-manager:latest
-    container_name: dkamail-npm
-    restart: unless-stopped
+    container_name: dkamail_nginx
+    hostname: dkamail_nginx
+    restart: always
+    pull_policy: always
     ports:
-      - "80:80"
-      - "443:443"
-      - "81:81"
-    volumes:
-      - npm_data:/data
-      - npm_letsencrypt:/etc/letsencrypt
-    networks:
-      - dka-internal
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  postgres:
-    image: postgres:17-alpine
-    container_name: dkamail-postgres-prod
-    restart: unless-stopped
+      - target: 80
+        published: 80
+        protocol: tcp
+      - target: 443
+        published: 443
+        protocol: tcp
+      - target: 81
+        published: 81
+        protocol: tcp
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-    volumes:
-      - dkamail_pgdata_prod:/var/lib/postgresql/data
-      - dkamail_pgbackup:/backup
-    networks:
-      - dka-internal
+      TZ: Asia/Makassar
+      DISABLE_IPV6: "true"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.35"
+          memory: 192M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
     logging:
       driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
-
-  clamav:
-    image: clamav/clamav:stable
-    container_name: dkamail-clamav-prod
-    restart: unless-stopped
-    networks:
-      - dka-internal
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  backend:
-    image: ${DOCKER_USER:-yovanggaanandhika}/dka-product-dkamail:core
-    container_name: dkamail-backend-prod
-    restart: unless-stopped
-    ports:
-      - "25:25"
-      - "465:465"
-      - "587:587"
-      - "143:143"
-      - "993:993"
     volumes:
-      - dkamail_storage_prod:/home/app/storage
-    environment:
-      DATABASE_URL: ${DATABASE_URL}
-      GRPC_ADDR: 0.0.0.0:50051
-      CLAMAV_ADDR: clamav:3310
-      MASTER_ENCRYPTION_KEY: ${MASTER_ENCRYPTION_KEY}
-      JWT_SECRET: ${JWT_SECRET}
+      - type: volume
+        source: nginx_data
+        target: /data
+      - type: volume
+        source: nginx_letsencrypt
+        target: /etc/letsencrypt
+    networks:
+      - dkamail_network
     depends_on:
-      - postgres
-    networks:
-      - dka-internal
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+      - frontend
 
   frontend:
     image: ${DOCKER_USER:-yovanggaanandhika}/dka-product-dkamail:ui
-    container_name: dkamail-frontend-prod
-    restart: unless-stopped
-    environment:
-      GRPC_BACKEND_URL: backend:50051
-    depends_on:
-      - backend
-    networks:
-      - dka-internal
+    container_name: dkamail_frontend
+    restart: always
+    pull_policy: always
+    deploy:
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 512M
+        reservations:
+          cpus: "0.15"
+          memory: 192M
     logging:
       driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
+    environment:
+      TZ: Asia/Makassar
+      NODE_ENV: production
+      PORT: 80
+      GRPC_BACKEND_URL: backend:50051
+      PROTO_DIR: /backend/proto
+    depends_on:
+      - backend
+    networks:
+      - dkamail_network
+
+  backend:
+    image: ${DOCKER_USER:-yovanggaanandhika}/dka-product-dkamail:core
+    container_name: dkamail_backend
+    restart: always
+    pull_policy: always
+    deploy:
+      resources:
+        limits:
+          cpus: "2.50"
+          memory: 2048M
+        reservations:
+          cpus: "0.50"
+          memory: 512M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - dkamail_network
+    ports:
+      - target: 25
+        published: 25
+        protocol: tcp
+      - target: 465
+        published: 465
+        protocol: tcp
+      - target: 587
+        published: 587
+        protocol: tcp
+      - target: 143
+        published: 143
+        protocol: tcp
+      - target: 993
+        published: 993
+        protocol: tcp
+    environment:
+      TZ: Asia/Makassar
+      GRPC_ADDR: 0.0.0.0:50051
+      DATABASE_URL: postgres://${DB_USER}:${DB_PASSWORD}@db:5433/${DB_NAME}
+      MASTER_ENCRYPTION_KEY: ${MASTER_ENCRYPTION_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+      MAIL_HOSTNAME: ${MAIL_HOSTNAME}
+      STORAGE_ROOT: /var/lib/app
+      RUST_LOG: info
+    depends_on:
+      - db
+    volumes:
+      - type: volume
+        source: storage_data
+        target: /var/lib/app
+
+  db:
+    image: yovanggaanandhika/postgresql:17.2
+    container_name: dkamail_db
+    hostname: dkamail_db
+    pull_policy: always
+    restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 640M
+        reservations:
+          cpus: "0.20"
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    environment:
+      TZ: Asia/Makassar
+      DKA_ROOT_PASSWORD: ${DB_PASSWORD}
+      DKA_DB_NAME: ${DB_NAME}
+      DKA_DB_USERNAME: ${DB_USER}
+      DKA_DB_PASSWORD: ${DB_PASSWORD}
+      DKA_PGBOUNCER_ENABLE: "true"
+      DKA_PGBOUNCER_PORT: 5433
+      DKA_CRON_ENABLE: true
+      DKA_CRON_PRIODIC: "0 3 * * *"
+      DKA_MAINTENANCE_ENABLE: true
+      DKA_MAINTENANCE_CRON: "0 4 * * *"
+      DKA_MAINTENANCE_VACUUM_ENABLE: "true"
+      DKA_MAINTENANCE_ANALYZE_ENABLE: "true"
+      DKA_MAINTENANCE_REINDEX_ENABLE: "false"
+    volumes:
+      - type: volume
+        source: postgres_data
+        target: /var/lib/postgresql/data
+      - type: volume
+        source: postgres_backup
+        target: /backup
+    networks:
+      - dkamail_network
 
 volumes:
-  npm_data:
-  npm_letsencrypt:
-  dkamail_pgdata_prod:
-  dkamail_pgbackup:
-  dkamail_storage_prod:
+  storage_data:
+    driver: local
+  postgres_data:
+    driver: local
+  postgres_backup:
+    driver: local
+  nginx_data:
+    driver: local
+  nginx_letsencrypt:
+    driver: local
 
 networks:
-  dka-internal:
+  dkamail_network:
     driver: bridge

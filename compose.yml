@@ -1,113 +1,131 @@
+name: dka-dkamail
+
 services:
-  postgres:
-    image: postgres:17-alpine
-    container_name: dkamail-postgres
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-dkamail}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dkamail_secret}
-      POSTGRES_DB: ${POSTGRES_DB:-dkamail}
-    ports:
-      - "5432:5432"
-    volumes:
-      - dkamail_pgdata:/var/lib/postgresql/data
-    networks:
-      - dka-internal
-    logging:
-      driver: local
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  pgbouncer:
-    image: edoburu/pgbouncer:latest
-    container_name: dkamail-pgbouncer
-    environment:
-      DB_USER: ${POSTGRES_USER:-dkamail}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-dkamail_secret}
-      DB_HOST: postgres
-      DB_NAME: ${POSTGRES_DB:-dkamail}
-      POOL_MODE: transaction
-      MAX_CLIENT_CONN: 200
-      DEFAULT_POOL_SIZE: 25
-    depends_on:
-      - postgres
-    ports:
-      - "6432:5432"
-    networks:
-      - dka-internal
-    logging:
-      driver: local
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  clamav:
-    image: clamav/clamav:stable
-    container_name: dkamail-clamav
-    networks:
-      - dka-internal
-    logging:
-      driver: local
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: dkamail-backend
-    volumes:
-      - ./backend:/home/app
-    ports:
-      - "50051:50051" # gRPC
-      - "25:25"       # SMTP Inbound MTA
-      - "465:465"     # SMTPS Submission
-      - "587:587"     # SMTP Submission STARTTLS
-      - "143:143"     # IMAP STARTTLS
-      - "993:993"     # IMAPS
-    environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-dkamail}:${POSTGRES_PASSWORD:-dkamail_secret}@pgbouncer:5432/${POSTGRES_DB:-dkamail}
-      GRPC_ADDR: 0.0.0.0:50051
-      CLAMAV_ADDR: clamav:3310
-      MASTER_ENCRYPTION_KEY: ${MASTER_ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
-      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-dkamail-jwt-secret}
-    depends_on:
-      - pgbouncer
-    networks:
-      - dka-internal
-    logging:
-      driver: local
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  frontend:
-    image: oven/bun:1.4-alpine
+  dkamail-frontend:
+    image: yovanggaanandhika/node:latest
     container_name: dkamail-frontend
-    working_dir: /home/app
-    command: sh -c "bun install && bun run dev"
-    volumes:
-      - ./frontend:/home/app
-      - ./backend/proto:/home/proto:ro
+    hostname: dkamail-frontend
+    restart: unless-stopped
     ports:
-      - "3000:3000"
+      - target: 80
+        published: 8045
+        protocol: tcp
     environment:
-      GRPC_BACKEND_URL: backend:50051
-      PROTO_DIR: /home/proto
+      TZ: Asia/Makassar
+      NODE_ENV: development
+      PORT: 80
+      GRPC_BACKEND_URL: dkamail-backend:50051
+      PROTO_DIR: /home/backend/proto
+    volumes:
+      - type: bind
+        source: ./frontend
+        target: /home/app
+      - type: volume
+        source: frontend-next-cache
+        target: /home/app/.next
+      - type: bind
+        source: ./backend/proto
+        target: /home/backend/proto
+        read_only: true
+    command: bun run dev
     depends_on:
-      - backend
-    networks:
-      - dka-internal
+      - dkamail-backend
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2048M
+        reservations:
+          cpus: '0.2'
+          memory: 256M
     logging:
       driver: local
       options:
-        max-size: "10m"
-        max-file: "3"
+        max-size: 10m
+        max-file: 3
+    networks:
+      - dka-internal
+
+  dkamail-backend:
+    image: yovanggaanandhika/rust:latest
+    container_name: dkamail-backend
+    hostname: dkamail-backend
+    restart: unless-stopped
+    ports:
+      - target: 50051
+        published: 50051
+        protocol: tcp
+      - target: 25
+        published: 25
+        protocol: tcp
+      - target: 465
+        published: 465
+        protocol: tcp
+      - target: 587
+        published: 587
+        protocol: tcp
+      - target: 143
+        published: 143
+        protocol: tcp
+      - target: 993
+        published: 993
+        protocol: tcp
+    environment:
+      TZ: Asia/Makassar
+      GRPC_ADDR: 0.0.0.0:50051
+      DATABASE_URL: postgres://${DB_USER:-dkamail_user}:${DB_PASSWORD:-dkamail_secret}@dkamail-db:5433/${DB_NAME:-dkamail_db}
+      MASTER_ENCRYPTION_KEY: ${MASTER_ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      JWT_SECRET: ${JWT_SECRET:-dkamail_jwt_secret_dev_change_in_prod}
+      MAIL_HOSTNAME: ${MAIL_HOSTNAME:-mail.dkamail.local}
+      RUST_LOG: info
+      CARGO_BUILD_JOBS: 2
+    volumes:
+      - type: bind
+        source: ./backend
+        target: /home/app
+    depends_on:
+      - dkamail-db
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: 3
+    networks:
+      - dka-internal
+
+  dkamail-db:
+    image: yovanggaanandhika/postgresql:17.2
+    container_name: dkamail-db
+    hostname: dkamail-db
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Makassar
+      DKA_ROOT_PASSWORD: ${DB_PASSWORD:-dkamail_secret}
+      DKA_DB_NAME: ${DB_NAME:-dkamail_db}
+      DKA_DB_USERNAME: ${DB_USER:-dkamail_user}
+      DKA_DB_PASSWORD: ${DB_PASSWORD:-dkamail_secret}
+      DKA_PGBOUNCER_ENABLE: "true"
+      DKA_PGBOUNCER_PORT: 5433
+      DKA_CRON_ENABLE: true
+      DKA_CRON_PRIODIC: "0 3 * * *"
+      DKA_MAINTENANCE_ENABLE: true
+      DKA_MAINTENANCE_CRON: "0 4 * * *"
+      DKA_MAINTENANCE_VACUUM_ENABLE: "true"
+      DKA_MAINTENANCE_ANALYZE_ENABLE: "true"
+      DKA_MAINTENANCE_REINDEX_ENABLE: "false"
+    volumes:
+      - type: volume
+        source: postgres_data
+        target: /var/lib/postgresql/data
+    networks:
+      - dka-internal
 
 volumes:
-  dkamail_pgdata:
+  postgres_data:
+    driver: local
+  frontend-next-cache:
+    driver: local
 
 networks:
   dka-internal:
-    driver: bridge
+    name: dka-internal
