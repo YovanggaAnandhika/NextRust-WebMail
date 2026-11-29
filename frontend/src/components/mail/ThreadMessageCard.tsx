@@ -32,17 +32,17 @@ export function ThreadMessageCard({
     .join("");
 
   return (
-    <article className="w-full border-b border-subtle px-6 py-5">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-foreground shadow-sm">
+    <article className="w-full border-b border-subtle px-4 py-4 sm:px-6 sm:py-5">
+      <div className="mb-4 flex flex-nowrap items-start justify-between gap-2 sm:gap-3">
+        <div className="flex min-w-0 items-start gap-2.5 sm:gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-foreground shadow-sm sm:h-10 sm:w-10">
             {initials || "DK"}
           </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold text-primary">{senderName}</span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="truncate text-sm font-semibold text-primary">{senderName}</span>
               {from?.emailAddress && (
-                <span className="text-xs text-secondary">&lt;{from.emailAddress}&gt;</span>
+                <span className="truncate text-xs text-secondary">&lt;{from.emailAddress}&gt;</span>
               )}
             </div>
             <button
@@ -70,16 +70,15 @@ export function ThreadMessageCard({
                   {new Date(msg.receivedAt).toLocaleString("id-ID")}
                 </div>
                 <div>
-                  <strong className="text-primary">Keamanan:</strong> Enkripsi standar (TLS +
-                  AES-256-GCM)
+                  <strong className="text-primary">Keamanan:</strong> Terkirim aman &amp; terenkripsi
                 </div>
               </div>
             )}
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <time className="mr-1 text-xs text-secondary">
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
+          <time className="mr-1 hidden text-xs text-secondary sm:inline">
             {new Date(msg.receivedAt).toLocaleString("id-ID")}
           </time>
           <button
@@ -107,7 +106,7 @@ export function ThreadMessageCard({
       </div>
 
       {/* Theme-Aware Email Content */}
-      <div className="pl-[52px]">
+      <div className="pl-0 sm:pl-[52px]">
         {msg.bodyHtml ? (
           <div
             className="text-sm leading-relaxed text-primary [&_a]:underline [&_p]:mb-3"

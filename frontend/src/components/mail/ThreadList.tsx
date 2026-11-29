@@ -92,10 +92,10 @@ export function ThreadList({ model }: ThreadListProps) {
   ];
 
   return (
-    <div className="glass-panel flex min-h-full w-full flex-1 flex-col overflow-hidden rounded-none border-x-0 border-t-0 shadow-none">
+    <div className="glass-panel flex w-full flex-1 flex-col rounded-none border-x-0 border-t-0 shadow-none">
       {/* Compact Gmail Top Action Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-subtle px-4 py-2">
-        <div className="flex items-center gap-1.5">
+      <div className="flex flex-nowrap items-center justify-between gap-2 overflow-x-auto whitespace-nowrap border-b border-subtle px-3 py-2 sm:px-4">
+        <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={() => setSelectedIds(allSelected ? [] : visible.map((v) => v.id))}
@@ -122,8 +122,8 @@ export function ThreadList({ model }: ThreadListProps) {
           <ThreadBulkToolbar selectedCount={selectedIds.length} onAction={handleBulk} />
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex items-center gap-1 rounded-xl border border-subtle bg-elevated p-0.5">
+        <div className="flex shrink-0 flex-nowrap items-center gap-2 sm:gap-3">
+          <div className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-subtle bg-elevated p-0.5">
             {filterChips.map((chip) => {
               const Icon = chip.icon;
               const active = filterMode === chip.id;
@@ -132,12 +132,13 @@ export function ThreadList({ model }: ThreadListProps) {
                   key={chip.id}
                   type="button"
                   onClick={() => setFilterMode(chip.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium ${
+                  title={chip.label}
+                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium sm:px-2.5 ${
                     active ? "glass-active text-accent" : "text-secondary hover:text-primary"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  <span>{chip.label}</span>
+                  <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+                  <span className="hidden sm:inline">{chip.label}</span>
                   <span className="rounded bg-muted px-1 text-[10px] font-semibold">
                     {chip.count}
                   </span>
@@ -147,9 +148,12 @@ export function ThreadList({ model }: ThreadListProps) {
           </div>
 
           {vm.total > 0 && (
-            <div className="flex items-center gap-1 text-xs text-secondary">
-              <span className="mr-1">
+            <div className="flex shrink-0 items-center gap-0.5 whitespace-nowrap text-xs text-secondary sm:gap-1">
+              <span className="mr-1 hidden sm:inline">
                 {pager.startItem}–{pager.endItem} dari {pager.total}
+              </span>
+              <span className="mr-0.5 text-[11px] sm:hidden">
+                {pager.startItem}–{pager.endItem}/{pager.total}
               </span>
               {pager.page > 1 ? (
                 <Link
@@ -184,7 +188,7 @@ export function ThreadList({ model }: ThreadListProps) {
 
       {/* Category Tabs (Inbox only) */}
       {isInbox && (
-        <div className="flex items-center gap-1.5 border-b border-subtle px-4 py-2">
+        <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto whitespace-nowrap border-b border-subtle px-3 py-2 sm:px-4">
           {INBOX_TABS.map((tab) => {
             const Icon = tab.icon;
             const active = categoryTab === tab.id;
