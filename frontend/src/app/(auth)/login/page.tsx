@@ -20,8 +20,8 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen w-full items-center justify-center bg-app p-4 text-primary">
-      <div className="w-full max-w-md rounded-2xl border border-subtle bg-surface p-8 shadow-sm">
+    <main className="flex min-h-screen w-full items-center justify-center p-4 text-primary">
+      <div className="glass-panel w-full max-w-md rounded-2xl p-8">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">

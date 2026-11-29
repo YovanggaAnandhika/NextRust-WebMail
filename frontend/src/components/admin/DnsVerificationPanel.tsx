@@ -47,7 +47,7 @@ export function DnsVerificationPanel({ model }: DnsVerificationPanelProps) {
         }
       />
 
-      <div className="w-full overflow-x-auto rounded-xl border border-subtle bg-surface shadow-sm">
+      <div className="glass-panel w-full overflow-x-auto rounded-2xl">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-subtle bg-elevated text-xs uppercase text-secondary">
             <tr>

@@ -74,7 +74,7 @@ export function ComposeEditor({ model }: ComposeEditorProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="w-full space-y-4 rounded-xl border border-subtle bg-surface p-6 shadow-sm"
+      className="glass-panel w-full space-y-4 rounded-2xl p-6"
     >
       <div className="flex items-center justify-between border-b border-subtle pb-3">
         <h1 className="text-xl font-bold text-primary">Tulis Email Baru</h1>

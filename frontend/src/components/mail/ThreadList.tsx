@@ -178,7 +178,7 @@ export function ThreadList({ model }: ThreadListProps) {
       </div>
 
       {/* Thread Container */}
-      <div className="w-full overflow-hidden rounded-xl border border-subtle bg-surface shadow-sm">
+      <div className="glass-panel w-full overflow-hidden rounded-2xl">
         <div className="flex flex-wrap items-center justify-between border-b border-subtle px-3">
           {isInbox ? (
             <div className="flex items-center gap-1">

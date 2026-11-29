@@ -62,7 +62,7 @@ export function NavbarUserMenu({
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border border-subtle bg-surface shadow-lg">
+        <div className="glass-panel absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl">
           <div className="border-b border-subtle bg-elevated px-4 py-3">
             <p className="text-sm font-semibold text-primary">{displayName}</p>
             <p className="truncate text-xs text-secondary">{email}</p>
