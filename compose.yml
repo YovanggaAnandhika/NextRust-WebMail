@@ -52,9 +52,6 @@ services:
     hostname: dkamail-backend
     restart: unless-stopped
     ports:
-      - target: 50051
-        published: 50051
-        protocol: tcp
       - target: 25
         published: 25
         protocol: tcp

@@ -63,6 +63,33 @@ impl DomainRepository {
         Ok(item)
     }
 
+    pub async fn update_domain(
+        &self,
+        domain_id: Uuid,
+        mail_host: &str,
+        cloudflare_zone_id: Option<&str>,
+        is_active: bool,
+    ) -> AppResult<DomainEntity> {
+        let item = sqlx::query_as::<_, DomainEntity>(
+            "UPDATE domains SET mail_host = $1, cloudflare_zone_id = $2, is_active = $3, updated_at = NOW() WHERE id = $4 RETURNING *",
+        )
+        .bind(mail_host)
+        .bind(cloudflare_zone_id)
+        .bind(is_active)
+        .bind(domain_id)
+        .fetch_one(self.domains.pool())
+        .await?;
+        Ok(item)
+    }
+
+    pub async fn delete_domain(&self, domain_id: Uuid) -> AppResult<bool> {
+        let res = sqlx::query("DELETE FROM domains WHERE id = $1")
+            .bind(domain_id)
+            .execute(self.domains.pool())
+            .await?;
+        Ok(res.rows_affected() > 0)
+    }
+
     pub async fn insert_dkim_key(
         &self,
         domain_id: Uuid,

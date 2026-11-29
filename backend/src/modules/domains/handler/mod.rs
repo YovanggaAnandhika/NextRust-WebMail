@@ -3,8 +3,8 @@ use crate::interceptor::AuthContext;
 use crate::modules::domains::services::{DomainService, DomainWithDns};
 use crate::proto::dkamail::domains::domain_service_server::DomainService as DomainServiceTrait;
 use crate::proto::dkamail::domains::{
-    CreateDomainRequest, DomainDnsRecord, DomainItem, ListDomainsRequest, ListDomainsResponse,
-    VerifyDomainDnsRequest,
+    CreateDomainRequest, DeleteDomainRequest, DeleteDomainResponse, DomainDnsRecord, DomainItem,
+    ListDomainsRequest, ListDomainsResponse, UpdateDomainRequest, VerifyDomainDnsRequest,
 };
 use tonic::{Request, Response, Status};
 use uuid::Uuid;
@@ -72,6 +72,35 @@ impl DomainServiceTrait for DomainGrpcHandler {
             .map_err(|_| Status::invalid_argument("domain_id UUID tidak valid"))?;
         let verified = self.service.verify_domain_dns(domain_id).await?;
         Ok(Response::new(to_domain_item(verified)))
+    }
+
+    async fn update_domain(
+        &self,
+        request: Request<UpdateDomainRequest>,
+    ) -> Result<Response<DomainItem>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("sys.domains:write")?;
+        let req = request.into_inner();
+        let domain_id = Uuid::parse_str(&req.domain_id)
+            .map_err(|_| Status::invalid_argument("domain_id UUID tidak valid"))?;
+        let zone = (!req.cloudflare_zone_id.is_empty()).then_some(req.cloudflare_zone_id.as_str());
+        let updated = self
+            .service
+            .update_domain(domain_id, &req.mail_host, zone, req.is_active)
+            .await?;
+        Ok(Response::new(to_domain_item(updated)))
+    }
+
+    async fn delete_domain(
+        &self,
+        request: Request<DeleteDomainRequest>,
+    ) -> Result<Response<DeleteDomainResponse>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("sys.domains:delete")?;
+        let domain_id = Uuid::parse_str(&request.into_inner().domain_id)
+            .map_err(|_| Status::invalid_argument("domain_id UUID tidak valid"))?;
+        let success = self.service.delete_domain(domain_id).await?;
+        Ok(Response::new(DeleteDomainResponse { success }))
     }
 }
 

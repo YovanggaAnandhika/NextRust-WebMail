@@ -141,4 +141,26 @@ impl DomainService {
             dns_records: updated_records,
         })
     }
+
+    pub async fn update_domain(
+        &self,
+        domain_id: Uuid,
+        mail_host: &str,
+        cloudflare_zone_id: Option<&str>,
+        is_active: bool,
+    ) -> AppResult<DomainWithDns> {
+        let domain = self
+            .repo
+            .update_domain(domain_id, mail_host.trim(), cloudflare_zone_id, is_active)
+            .await?;
+        let dns_records = self.repo.list_dns_records(domain_id).await?;
+        Ok(DomainWithDns {
+            domain,
+            dns_records,
+        })
+    }
+
+    pub async fn delete_domain(&self, domain_id: Uuid) -> AppResult<bool> {
+        self.repo.delete_domain(domain_id).await
+    }
 }

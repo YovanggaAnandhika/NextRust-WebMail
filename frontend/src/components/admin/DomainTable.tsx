@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Clock, Plus, Search } from "lucide-react";
+import { CheckCircle2, Clock, Pencil, Plus, Search, Trash2, Check, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DomainItemData, DomainListModel } from "@/lib/models/DomainModel";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PaginationBar } from "@/components/ui/PaginationBar";
+import { deleteDomainAction, updateDomainAction } from "@/lib/actions/domains";
 
 interface DomainTableProps {
   model: DomainListModel | { items: DomainItemData[]; total: number; page?: number; perPage?: number };
@@ -22,6 +23,27 @@ export function DomainTable({ model }: DomainTableProps) {
   );
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editMailHost, setEditMailHost] = useState("");
+  const [editZoneId, setEditZoneId] = useState("");
+
+  const startEdit = (e: React.MouseEvent, d: DomainItemData) => {
+    e.stopPropagation();
+    setEditingId(d.id);
+    setEditMailHost(d.mailHost);
+    setEditZoneId(d.cloudflareZoneId);
+  };
+
+  const saveEdit = async (e: React.MouseEvent, d: DomainItemData) => {
+    e.stopPropagation();
+    await updateDomainAction({
+      domainId: d.id,
+      mailHost: editMailHost,
+      cloudflareZoneId: editZoneId,
+      isActive: d.isActive,
+    });
+    setEditingId(null);
+  };
 
   const filtered = query.trim()
     ? vm.items.filter((d) => d.name.toLowerCase().includes(query.toLowerCase()))
@@ -70,12 +92,13 @@ export function DomainTable({ model }: DomainTableProps) {
               <th className="px-5 py-3">Domain</th>
               <th className="px-5 py-3">Mail Host</th>
               <th className="px-5 py-3">Status DNS</th>
+              <th className="px-5 py-3 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-subtle">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={3} className="px-5 py-10 text-center text-secondary">
+                <td colSpan={4} className="px-5 py-10 text-center text-secondary">
                   Belum ada domain terdaftar.
                 </td>
               </tr>
@@ -83,11 +106,25 @@ export function DomainTable({ model }: DomainTableProps) {
               filtered.map((d) => (
                 <tr
                   key={d.id}
-                  onClick={() => router.push(`/apps/domains/${d.id}`)}
+                  onClick={() => {
+                    if (editingId !== d.id) router.push(`/apps/domains/${d.id}`);
+                  }}
                   className="cursor-pointer transition hover:bg-elevated"
                 >
                   <td className="px-5 py-3.5 font-medium text-primary">{d.name}</td>
-                  <td className="px-5 py-3.5 font-mono text-xs text-secondary">{d.mailHost}</td>
+                  <td className="px-5 py-3.5 font-mono text-xs text-secondary">
+                    {editingId === d.id ? (
+                      <input
+                        type="text"
+                        value={editMailHost}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => setEditMailHost(e.target.value)}
+                        className="w-full max-w-xs rounded-lg border border-subtle bg-app px-2.5 py-1 text-xs text-primary outline-none focus:border-accent"
+                      />
+                    ) : (
+                      d.mailHost
+                    )}
+                  </td>
                   <td className="px-5 py-3.5">
                     {d.isVerified ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success">
@@ -100,6 +137,55 @@ export function DomainTable({ model }: DomainTableProps) {
                         Menunggu DNS
                       </span>
                     )}
+                  </td>
+                  <td className="px-5 py-3.5 text-right">
+                    <div className="inline-flex items-center justify-end gap-1">
+                      {editingId === d.id ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={(e) => saveEdit(e, d)}
+                            title="Simpan"
+                            className="flex h-8 w-8 items-center justify-center rounded-full text-success hover:bg-success-soft"
+                          >
+                            <Check className="h-4 w-4" strokeWidth={1.75} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingId(null);
+                            }}
+                            title="Batal"
+                            className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-muted"
+                          >
+                            <X className="h-4 w-4" strokeWidth={1.75} />
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={(e) => startEdit(e, d)}
+                            title="Edit domain"
+                            className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-muted hover:text-primary"
+                          >
+                            <Pencil className="h-4 w-4" strokeWidth={1.75} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteDomainAction(d.id);
+                            }}
+                            title="Hapus domain"
+                            className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-danger-soft hover:text-danger"
+                          >
+                            <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))

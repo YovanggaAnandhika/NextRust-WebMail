@@ -8,4 +8,6 @@ service DomainService {
   rpc ListDomains(ListDomainsRequest) returns (ListDomainsResponse);
   rpc CreateDomain(CreateDomainRequest) returns (DomainItem);
   rpc VerifyDomainDns(VerifyDomainDnsRequest) returns (DomainItem);
+  rpc UpdateDomain(UpdateDomainRequest) returns (DomainItem);
+  rpc DeleteDomain(DeleteDomainRequest) returns (DeleteDomainResponse);
 }

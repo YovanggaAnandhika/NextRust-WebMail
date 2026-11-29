@@ -42,3 +42,18 @@ message ListDomainsResponse {
 message VerifyDomainDnsRequest {
   string domain_id = 1;
 }
+
+message UpdateDomainRequest {
+  string domain_id = 1;
+  string mail_host = 2;
+  string cloudflare_zone_id = 3;
+  bool is_active = 4;
+}
+
+message DeleteDomainRequest {
+  string domain_id = 1;
+}
+
+message DeleteDomainResponse {
+  bool success = 1;
+}
