@@ -6,6 +6,7 @@ import { Send } from "lucide-react";
 import { ComposeModel, ComposeModelConfig } from "@/lib/models/ComposeModel";
 import { sendMailAction } from "@/lib/actions/mail";
 import { RichMailEditor } from "@/components/mail/RichMailEditor";
+import { AttachmentDropzone } from "@/components/mail/AttachmentDropzone";
 
 interface ComposeEditorProps {
   model: ComposeModel | ComposeModelConfig;
@@ -132,6 +133,8 @@ export function ComposeEditor({ model }: ComposeEditorProps) {
             }}
           />
         </div>
+
+        <AttachmentDropzone mailboxId={vm.mailboxId} />
       </div>
 
       <div className="flex justify-end pt-2">

@@ -8,6 +8,9 @@ pub mod dkamail {
     pub mod auth {
         tonic::include_proto!("dkamail.auth");
     }
+    pub mod contacts {
+        tonic::include_proto!("dkamail.contacts");
+    }
     pub mod domains {
         tonic::include_proto!("dkamail.domains");
     }

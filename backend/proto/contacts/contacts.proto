@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package dkamail.contacts;
+
+import "contacts/contacts.common.proto";
+
+service ContactService {
+  rpc ListContacts(ListContactsRequest) returns (ListContactsResponse);
+  rpc CreateContact(CreateContactRequest) returns (ContactItem);
+}

@@ -14,6 +14,7 @@ import {
   Clock,
 } from "lucide-react";
 import { AppShellFrame, ShellNavGroup } from "@/components/layout/AppShellFrame";
+import { RealtimeInboxListener } from "@/components/mail/RealtimeInboxListener";
 
 interface MailShellProps {
   activeFolder: string;
@@ -131,6 +132,7 @@ export function MailShell({ activeFolder, children }: MailShellProps) {
         </div>
       }
     >
+      <RealtimeInboxListener />
       {children}
     </AppShellFrame>
   );

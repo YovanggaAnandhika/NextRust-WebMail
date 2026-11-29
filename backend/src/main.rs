@@ -15,6 +15,9 @@ use modules::attachments::handler::AttachmentGrpcHandler;
 use modules::attachments::repositories::AttachmentRepository;
 use modules::attachments::services::AttachmentService;
 use modules::auth::handler::AuthGrpcHandler;
+use modules::contacts::handler::ContactGrpcHandler;
+use modules::contacts::repositories::ContactRepository;
+use modules::contacts::services::ContactService;
 use modules::auth::repositories::AuthRepository;
 use modules::auth::services::AuthService;
 use modules::domains::handler::DomainGrpcHandler;
@@ -37,6 +40,7 @@ use modules::rbac::roles::repositories::RoleRepository;
 use modules::rbac::roles::services::RoleService;
 use proto::dkamail::attachments::attachment_service_server::AttachmentServiceServer;
 use proto::dkamail::auth::auth_service_server::AuthServiceServer;
+use proto::dkamail::contacts::contact_service_server::ContactServiceServer;
 use proto::dkamail::domains::domain_service_server::DomainServiceServer;
 use proto::dkamail::mailboxes::mailbox_service_server::MailboxServiceServer;
 use proto::dkamail::messages::message_service_server::MessageServiceServer;
@@ -103,10 +107,14 @@ async fn main() -> anyhow::Result<()> {
     );
     let attachment_handler = AttachmentGrpcHandler::new(
         AttachmentService::new(
-            AttachmentRepository::new(pool),
+            AttachmentRepository::new(pool.clone()),
             config.master_encryption_key.clone(),
             config.storage_root.clone(),
         ),
+        jwt.clone(),
+    );
+    let contact_handler = ContactGrpcHandler::new(
+        ContactService::new(ContactRepository::new(pool)),
         jwt,
     );
 
@@ -126,6 +134,7 @@ async fn main() -> anyhow::Result<()> {
         .add_service(MessageServiceServer::new(message_handler))
         .add_service(QueueServiceServer::new(queue_handler))
         .add_service(AttachmentServiceServer::new(attachment_handler))
+        .add_service(ContactServiceServer::new(contact_handler))
         .serve_with_shutdown(addr, shutdown_signal())
         .await?;
 
