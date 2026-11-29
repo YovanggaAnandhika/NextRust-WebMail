@@ -1,10 +1,14 @@
 use crate::db::orm::PageQuery;
 use crate::interceptor::AuthContext;
+use crate::modules::mailboxes::services::settings::SaveSignatureInput;
 use crate::modules::mailboxes::services::{MailboxService, MailboxWithQuota};
 use crate::proto::dkamail::mailboxes::mailbox_service_server::MailboxService as MailboxServiceTrait;
 use crate::proto::dkamail::mailboxes::{
-    CreateAppPasswordRequest, CreateAppPasswordResponse, CreateMailboxRequest, ListMailboxesRequest,
-    ListMailboxesResponse, MailboxItem,
+    ActionStatusResponse, AppPasswordItem, CreateAppPasswordRequest, CreateAppPasswordResponse,
+    CreateMailboxRequest, DeleteAppPasswordRequest, DeleteSignatureRequest,
+    ListAppPasswordsRequest, ListAppPasswordsResponse, ListMailboxesRequest,
+    ListMailboxesResponse, ListSignaturesRequest, ListSignaturesResponse, MailboxItem,
+    SaveSignatureRequest, SignatureItem,
 };
 use tonic::{Request, Response, Status};
 use uuid::Uuid;
@@ -94,6 +98,116 @@ impl MailboxServiceTrait for MailboxGrpcHandler {
             label,
             plain_password,
         }))
+    }
+
+    async fn list_app_passwords(
+        &self,
+        request: Request<ListAppPasswordsRequest>,
+    ) -> Result<Response<ListAppPasswordsResponse>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("mailbox.settings:read")?;
+        let mailbox_id = Uuid::parse_str(&request.into_inner().mailbox_id)
+            .map_err(|_| Status::invalid_argument("mailbox_id UUID tidak valid"))?;
+        let rows = self.service.list_app_passwords(ctx.user_id, mailbox_id).await?;
+        Ok(Response::new(ListAppPasswordsResponse {
+            items: rows
+                .into_iter()
+                .map(|r| AppPasswordItem {
+                    id: r.id.to_string(),
+                    label: r.label,
+                    created_at: r.created_at.to_rfc3339(),
+                })
+                .collect(),
+        }))
+    }
+
+    async fn delete_app_password(
+        &self,
+        request: Request<DeleteAppPasswordRequest>,
+    ) -> Result<Response<ActionStatusResponse>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("mailbox.settings:write")?;
+        let req = request.into_inner();
+        let mailbox_id = Uuid::parse_str(&req.mailbox_id)
+            .map_err(|_| Status::invalid_argument("mailbox_id UUID tidak valid"))?;
+        let id = Uuid::parse_str(&req.app_password_id)
+            .map_err(|_| Status::invalid_argument("app_password_id UUID tidak valid"))?;
+        let success = self.service.delete_app_password(ctx.user_id, mailbox_id, id).await?;
+        Ok(Response::new(ActionStatusResponse { success }))
+    }
+
+    async fn list_signatures(
+        &self,
+        request: Request<ListSignaturesRequest>,
+    ) -> Result<Response<ListSignaturesResponse>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("mailbox.settings:read")?;
+        let mailbox_id = Uuid::parse_str(&request.into_inner().mailbox_id)
+            .map_err(|_| Status::invalid_argument("mailbox_id UUID tidak valid"))?;
+        let rows = self.service.list_signatures(ctx.user_id, mailbox_id).await?;
+        Ok(Response::new(ListSignaturesResponse {
+            items: rows
+                .into_iter()
+                .map(|s| SignatureItem {
+                    id: s.id.to_string(),
+                    mailbox_id: s.mailbox_id.to_string(),
+                    name: s.name,
+                    html_body: s.html_body,
+                    text_body: s.text_body,
+                    is_default: s.is_default,
+                })
+                .collect(),
+        }))
+    }
+
+    async fn save_signature(
+        &self,
+        request: Request<SaveSignatureRequest>,
+    ) -> Result<Response<SignatureItem>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("mailbox.settings:write")?;
+        let req = request.into_inner();
+        let mailbox_id = Uuid::parse_str(&req.mailbox_id)
+            .map_err(|_| Status::invalid_argument("mailbox_id UUID tidak valid"))?;
+        let sig_id = (!req.id.is_empty())
+            .then(|| Uuid::parse_str(&req.id))
+            .transpose()
+            .map_err(|_| Status::invalid_argument("id UUID tidak valid"))?;
+        let s = self
+            .service
+            .save_signature(SaveSignatureInput {
+                user_id: ctx.user_id,
+                mailbox_id,
+                id: sig_id,
+                name: &req.name,
+                html_body: &req.html_body,
+                text_body: &req.text_body,
+                is_default: req.is_default,
+            })
+            .await?;
+        Ok(Response::new(SignatureItem {
+            id: s.id.to_string(),
+            mailbox_id: s.mailbox_id.to_string(),
+            name: s.name,
+            html_body: s.html_body,
+            text_body: s.text_body,
+            is_default: s.is_default,
+        }))
+    }
+
+    async fn delete_signature(
+        &self,
+        request: Request<DeleteSignatureRequest>,
+    ) -> Result<Response<ActionStatusResponse>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("mailbox.settings:write")?;
+        let req = request.into_inner();
+        let mailbox_id = Uuid::parse_str(&req.mailbox_id)
+            .map_err(|_| Status::invalid_argument("mailbox_id UUID tidak valid"))?;
+        let sig_id = Uuid::parse_str(&req.signature_id)
+            .map_err(|_| Status::invalid_argument("signature_id UUID tidak valid"))?;
+        let success = self.service.delete_signature(ctx.user_id, mailbox_id, sig_id).await?;
+        Ok(Response::new(ActionStatusResponse { success }))
     }
 }
 

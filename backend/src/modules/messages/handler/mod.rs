@@ -3,10 +3,11 @@ use crate::interceptor::AuthContext;
 use crate::modules::messages::services::{MessageService, SendMailInput};
 use crate::proto::dkamail::messages::message_service_server::MessageService as MessageServiceTrait;
 use crate::proto::dkamail::messages::{
-    BulkUpdateThreadFlagsRequest, GetFolderCountsRequest, GetFolderCountsResponse,
-    GetThreadRequest, GetThreadResponse, ListThreadsRequest, ListThreadsResponse, MessageDetail,
-    RecipientInfo, SendMailRequest, SendMailResponse, ThreadSummary, UpdateThreadFlagsRequest,
-    UpdateThreadFlagsResponse,
+    BulkUpdateThreadFlagsRequest, CreateFolderRequest, DeleteFolderRequest, DeleteFolderResponse,
+    FolderItem, GetFolderCountsRequest, GetFolderCountsResponse, GetThreadRequest,
+    GetThreadResponse, ListFoldersRequest, ListFoldersResponse, ListThreadsRequest,
+    ListThreadsResponse, MessageDetail, RecipientInfo, SendMailRequest, SendMailResponse,
+    ThreadSummary, UpdateThreadFlagsRequest, UpdateThreadFlagsResponse,
 };
 use tonic::{Request, Response, Status};
 use uuid::Uuid;
@@ -161,7 +162,13 @@ impl MessageServiceTrait for MessageGrpcHandler {
         let folder = (!req.move_to_folder_slug.is_empty()).then_some(req.move_to_folder_slug.as_str());
 
         self.service
-            .update_thread_flags(thread_id, req.mark_read, req.toggle_star, folder)
+            .update_thread_flags(
+                thread_id,
+                req.mark_read,
+                req.mark_unread,
+                req.toggle_star,
+                folder,
+            )
             .await?;
         Ok(Response::new(UpdateThreadFlagsResponse { success: true }))
     }
@@ -182,7 +189,7 @@ impl MessageServiceTrait for MessageGrpcHandler {
         let folder = (!req.move_to_folder_slug.is_empty()).then_some(req.move_to_folder_slug.as_str());
 
         self.service
-            .bulk_update_thread_flags(&ids, req.mark_read, req.toggle_star, folder)
+            .bulk_update_thread_flags(&ids, req.mark_read, req.mark_unread, req.toggle_star, folder)
             .await?;
         Ok(Response::new(UpdateThreadFlagsResponse { success: true }))
     }
@@ -199,5 +206,63 @@ impl MessageServiceTrait for MessageGrpcHandler {
             .map_err(|_| Status::invalid_argument("mailbox_id UUID tidak valid"))?;
         let unread_counts = self.service.get_folder_counts(mailbox_id).await?;
         Ok(Response::new(GetFolderCountsResponse { unread_counts }))
+    }
+
+    async fn list_folders(
+        &self,
+        request: Request<ListFoldersRequest>,
+    ) -> Result<Response<ListFoldersResponse>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("mailbox.messages:read")?;
+        let mailbox_id = Uuid::parse_str(&request.into_inner().mailbox_id)
+            .map_err(|_| Status::invalid_argument("mailbox_id UUID tidak valid"))?;
+        let items = self.service.list_folders(mailbox_id).await?;
+        Ok(Response::new(ListFoldersResponse {
+            items: items
+                .into_iter()
+                .map(|f| FolderItem {
+                    id: f.id.to_string(),
+                    name: f.name,
+                    slug: f.slug,
+                    system_role: f.system_role.unwrap_or_default(),
+                    color: f.color.unwrap_or_default(),
+                })
+                .collect(),
+        }))
+    }
+
+    async fn create_folder(
+        &self,
+        request: Request<CreateFolderRequest>,
+    ) -> Result<Response<FolderItem>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("mailbox.settings:write")?;
+        let req = request.into_inner();
+        let mailbox_id = Uuid::parse_str(&req.mailbox_id)
+            .map_err(|_| Status::invalid_argument("mailbox_id UUID tidak valid"))?;
+        let color = (!req.color.is_empty()).then_some(req.color.as_str());
+        let f = self.service.create_folder(mailbox_id, &req.name, color).await?;
+        Ok(Response::new(FolderItem {
+            id: f.id.to_string(),
+            name: f.name,
+            slug: f.slug,
+            system_role: f.system_role.unwrap_or_default(),
+            color: f.color.unwrap_or_default(),
+        }))
+    }
+
+    async fn delete_folder(
+        &self,
+        request: Request<DeleteFolderRequest>,
+    ) -> Result<Response<DeleteFolderResponse>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("mailbox.settings:write")?;
+        let req = request.into_inner();
+        let mailbox_id = Uuid::parse_str(&req.mailbox_id)
+            .map_err(|_| Status::invalid_argument("mailbox_id UUID tidak valid"))?;
+        let folder_id = Uuid::parse_str(&req.folder_id)
+            .map_err(|_| Status::invalid_argument("folder_id UUID tidak valid"))?;
+        let success = self.service.delete_folder(mailbox_id, folder_id).await?;
+        Ok(Response::new(DeleteFolderResponse { success }))
     }
 }

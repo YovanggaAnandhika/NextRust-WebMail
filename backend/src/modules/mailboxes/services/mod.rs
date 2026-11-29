@@ -1,3 +1,5 @@
+pub mod settings;
+
 use crate::db::orm::PageQuery;
 use crate::error::{AppError, AppResult};
 use crate::modules::auth::services::hash_password;

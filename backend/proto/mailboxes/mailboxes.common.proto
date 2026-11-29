@@ -41,3 +41,57 @@ message CreateAppPasswordResponse {
   string label = 2;
   string plain_password = 3;
 }
+
+message AppPasswordItem {
+  string id = 1;
+  string label = 2;
+  string created_at = 3;
+}
+
+message ListAppPasswordsRequest {
+  string mailbox_id = 1;
+}
+
+message ListAppPasswordsResponse {
+  repeated AppPasswordItem items = 1;
+}
+
+message DeleteAppPasswordRequest {
+  string mailbox_id = 1;
+  string app_password_id = 2;
+}
+
+message SignatureItem {
+  string id = 1;
+  string mailbox_id = 2;
+  string name = 3;
+  string html_body = 4;
+  string text_body = 5;
+  bool is_default = 6;
+}
+
+message ListSignaturesRequest {
+  string mailbox_id = 1;
+}
+
+message ListSignaturesResponse {
+  repeated SignatureItem items = 1;
+}
+
+message SaveSignatureRequest {
+  string id = 1;
+  string mailbox_id = 2;
+  string name = 3;
+  string html_body = 4;
+  string text_body = 5;
+  bool is_default = 6;
+}
+
+message DeleteSignatureRequest {
+  string mailbox_id = 1;
+  string signature_id = 2;
+}
+
+message ActionStatusResponse {
+  bool success = 1;
+}

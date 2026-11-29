@@ -1,3 +1,5 @@
+pub mod settings;
+
 use crate::db::orm::{BaseRepository, PageQuery};
 use crate::error::AppResult;
 use crate::modules::mailboxes::models::{

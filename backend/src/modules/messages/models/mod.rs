@@ -46,3 +46,16 @@ pub struct MessageRecipientEntity {
 impl Entity for MessageRecipientEntity {
     const TABLE: &'static str = "message_recipients";
 }
+
+#[derive(Debug, Clone, FromRow)]
+pub struct FolderEntity {
+    pub id: Uuid,
+    pub name: String,
+    pub slug: String,
+    pub system_role: Option<String>,
+    pub color: Option<String>,
+}
+
+impl Entity for FolderEntity {
+    const TABLE: &'static str = "folders";
+}

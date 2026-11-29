@@ -1,3 +1,4 @@
+pub mod folders;
 pub mod mutations;
 
 use crate::db::orm::{BaseRepository, PageQuery};
@@ -128,7 +129,7 @@ impl MessageRepository {
     }
 }
 
-fn apply_thread_filters<'a>(
+pub(super) fn apply_thread_filters<'a>(
     qb: &mut sqlx::QueryBuilder<'a, sqlx::Postgres>,
     search: Option<&'a str>,
     filter_mode: Option<&'a str>,

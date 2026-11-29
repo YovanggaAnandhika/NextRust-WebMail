@@ -12,6 +12,7 @@ interface GrpcFlagsClient extends grpc.Client {
     req: {
       thread_id: string;
       mark_read: boolean;
+      mark_unread: boolean;
       toggle_star: boolean;
       move_to_folder_slug: string;
     },
@@ -22,6 +23,7 @@ interface GrpcFlagsClient extends grpc.Client {
     req: {
       thread_ids: string[];
       mark_read: boolean;
+      mark_unread: boolean;
       toggle_star: boolean;
       move_to_folder_slug: string;
     },
@@ -33,6 +35,7 @@ interface GrpcFlagsClient extends grpc.Client {
 export async function updateThreadFlagsAction(params: {
   threadId: string;
   markRead?: boolean;
+  markUnread?: boolean;
   toggleStar?: boolean;
   moveToFolderSlug?: string;
 }): Promise<void> {
@@ -51,6 +54,7 @@ export async function updateThreadFlagsAction(params: {
       {
         thread_id: params.threadId,
         mark_read: params.markRead ?? false,
+        mark_unread: params.markUnread ?? false,
         toggle_star: params.toggleStar ?? false,
         move_to_folder_slug: params.moveToFolderSlug ?? "",
       },
@@ -68,6 +72,7 @@ export async function updateThreadFlagsAction(params: {
 export async function bulkUpdateThreadFlagsAction(params: {
   threadIds: string[];
   markRead?: boolean;
+  markUnread?: boolean;
   toggleStar?: boolean;
   moveToFolderSlug?: string;
 }): Promise<void> {
@@ -86,6 +91,7 @@ export async function bulkUpdateThreadFlagsAction(params: {
       {
         thread_ids: params.threadIds,
         mark_read: params.markRead ?? false,
+        mark_unread: params.markUnread ?? false,
         toggle_star: params.toggleStar ?? false,
         move_to_folder_slug: params.moveToFolderSlug ?? "",
       },
@@ -95,7 +101,9 @@ export async function bulkUpdateThreadFlagsAction(params: {
   });
 
   revalidatePath("/inbox");
+  revalidatePath("/all");
   revalidatePath("/starred");
   revalidatePath("/sent");
+  revalidatePath("/spam");
   revalidatePath("/trash");
 }

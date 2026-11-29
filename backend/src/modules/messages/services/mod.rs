@@ -1,3 +1,5 @@
+pub mod folders;
+
 use crate::db::orm::PageQuery;
 use crate::error::{AppError, AppResult};
 use crate::mail::crypto::{decrypt_at_rest, encrypt_at_rest};
@@ -68,6 +70,18 @@ impl MessageService {
         filter_mode: Option<&str>,
         page: PageQuery,
     ) -> AppResult<(Vec<ThreadEntity>, i64)> {
+        if folder_slug == "all" {
+            return self
+                .repo
+                .list_threads_all(mailbox_id, search, filter_mode, page)
+                .await;
+        }
+        if folder_slug == "starred" {
+            return self
+                .repo
+                .list_threads_all(mailbox_id, search, Some("starred"), page)
+                .await;
+        }
         let folder_id = self
             .repo
             .find_folder_id(mailbox_id, folder_slug)
@@ -182,18 +196,26 @@ impl MessageService {
         &self,
         thread_id: Uuid,
         mark_read: bool,
+        mark_unread: bool,
         toggle_star: bool,
         move_to_folder_slug: Option<&str>,
     ) -> AppResult<()> {
         if mark_read {
             self.repo.mark_thread_read(thread_id).await?;
+        } else if mark_unread {
+            self.repo.mark_thread_unread(thread_id).await?;
         }
         if toggle_star {
             self.repo.toggle_thread_star(thread_id).await?;
         }
         if let Some(slug) = move_to_folder_slug {
             if let Some(thread) = self.repo.find_thread(thread_id).await? {
-                if let Some(folder_id) = self.repo.find_folder_id(thread.mailbox_id, slug).await? {
+                let target_id = if slug == "archive" {
+                    Some(self.repo.ensure_archive_folder(thread.mailbox_id).await?)
+                } else {
+                    self.repo.find_folder_id(thread.mailbox_id, slug).await?
+                };
+                if let Some(folder_id) = target_id {
                     self.repo.move_thread_folder(thread_id, folder_id).await?;
                 }
             }
@@ -205,11 +227,12 @@ impl MessageService {
         &self,
         thread_ids: &[Uuid],
         mark_read: bool,
+        mark_unread: bool,
         toggle_star: bool,
         move_to_folder_slug: Option<&str>,
     ) -> AppResult<()> {
         for &id in thread_ids {
-            self.update_thread_flags(id, mark_read, toggle_star, move_to_folder_slug)
+            self.update_thread_flags(id, mark_read, mark_unread, toggle_star, move_to_folder_slug)
                 .await?;
         }
         Ok(())

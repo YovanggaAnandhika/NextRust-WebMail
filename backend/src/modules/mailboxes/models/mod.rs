@@ -1,4 +1,5 @@
 use crate::db::orm::Entity;
+use chrono::{DateTime, Utc};
 use sqlx::FromRow;
 use uuid::Uuid;
 
@@ -35,4 +36,25 @@ pub struct MailboxAppPasswordEntity {
 
 impl Entity for MailboxAppPasswordEntity {
     const TABLE: &'static str = "mailbox_app_passwords";
+}
+
+#[derive(Debug, Clone, FromRow)]
+pub struct AppPasswordSummary {
+    pub id: Uuid,
+    pub label: String,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, FromRow)]
+pub struct MailboxSignatureEntity {
+    pub id: Uuid,
+    pub mailbox_id: Uuid,
+    pub name: String,
+    pub html_body: String,
+    pub text_body: String,
+    pub is_default: bool,
+}
+
+impl Entity for MailboxSignatureEntity {
+    const TABLE: &'static str = "mailbox_signatures";
 }

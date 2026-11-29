@@ -76,6 +76,7 @@ message UpdateThreadFlagsRequest {
   bool mark_read = 2;
   bool toggle_star = 3;
   string move_to_folder_slug = 4;
+  bool mark_unread = 5;
 }
 
 message UpdateThreadFlagsResponse {
@@ -87,6 +88,7 @@ message BulkUpdateThreadFlagsRequest {
   bool mark_read = 2;
   bool toggle_star = 3;
   string move_to_folder_slug = 4;
+  bool mark_unread = 5;
 }
 
 message GetFolderCountsRequest {
@@ -95,4 +97,35 @@ message GetFolderCountsRequest {
 
 message GetFolderCountsResponse {
   map<string, int32> unread_counts = 1;
+}
+
+message FolderItem {
+  string id = 1;
+  string name = 2;
+  string slug = 3;
+  string system_role = 4;
+  string color = 5;
+}
+
+message ListFoldersRequest {
+  string mailbox_id = 1;
+}
+
+message ListFoldersResponse {
+  repeated FolderItem items = 1;
+}
+
+message CreateFolderRequest {
+  string mailbox_id = 1;
+  string name = 2;
+  string color = 3;
+}
+
+message DeleteFolderRequest {
+  string mailbox_id = 1;
+  string folder_id = 2;
+}
+
+message DeleteFolderResponse {
+  bool success = 1;
 }

@@ -8,4 +8,9 @@ service MailboxService {
   rpc ListMailboxes(ListMailboxesRequest) returns (ListMailboxesResponse);
   rpc CreateMailbox(CreateMailboxRequest) returns (MailboxItem);
   rpc CreateAppPassword(CreateAppPasswordRequest) returns (CreateAppPasswordResponse);
+  rpc ListAppPasswords(ListAppPasswordsRequest) returns (ListAppPasswordsResponse);
+  rpc DeleteAppPassword(DeleteAppPasswordRequest) returns (ActionStatusResponse);
+  rpc ListSignatures(ListSignaturesRequest) returns (ListSignaturesResponse);
+  rpc SaveSignature(SaveSignatureRequest) returns (SignatureItem);
+  rpc DeleteSignature(DeleteSignatureRequest) returns (ActionStatusResponse);
 }
