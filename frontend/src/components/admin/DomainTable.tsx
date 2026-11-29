@@ -3,13 +3,21 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Clock, Plus } from "lucide-react";
-import { DomainListModel } from "@/lib/models/DomainModel";
+import { useMemo } from "react";
+import { DomainItemData, DomainListModel } from "@/lib/models/DomainModel";
 
 interface DomainTableProps {
-  model: DomainListModel;
+  model: DomainListModel | { items: DomainItemData[]; total: number };
 }
 
 export function DomainTable({ model }: DomainTableProps) {
+  const vm = useMemo(
+    () =>
+      model instanceof DomainListModel
+        ? model
+        : new DomainListModel(model.items, model.total),
+    [model],
+  );
   const router = useRouter();
 
   return (
@@ -40,14 +48,14 @@ export function DomainTable({ model }: DomainTableProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-            {model.items.length === 0 ? (
+            {vm.items.length === 0 ? (
               <tr>
                 <td colSpan={3} className="px-4 py-8 text-center text-slate-500">
                   Belum ada domain terdaftar.
                 </td>
               </tr>
             ) : (
-              model.items.map((d) => (
+              vm.items.map((d) => (
                 <tr
                   key={d.id}
                   onClick={() => router.push(`/apps/domains/${d.id}`)}

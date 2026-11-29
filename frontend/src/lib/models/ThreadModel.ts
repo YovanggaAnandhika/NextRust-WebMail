@@ -9,6 +9,14 @@ export interface ThreadSummaryData {
   senderPreview: string;
 }
 
+export interface ThreadListParams {
+  folderSlug: string;
+  mailboxId: string;
+  items: ThreadSummaryData[];
+  total: number;
+  searchQuery?: string;
+}
+
 export class ThreadListModel {
   readonly folderSlug: string;
   readonly mailboxId: string;
@@ -16,13 +24,7 @@ export class ThreadListModel {
   readonly total: number;
   searchQuery: string;
 
-  constructor(params: {
-    folderSlug: string;
-    mailboxId: string;
-    items: ThreadSummaryData[];
-    total: number;
-    searchQuery?: string;
-  }) {
+  constructor(params: ThreadListParams) {
     this.folderSlug = params.folderSlug;
     this.mailboxId = params.mailboxId;
     this.items = params.items;

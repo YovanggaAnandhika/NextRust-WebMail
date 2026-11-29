@@ -2,30 +2,34 @@
 
 import Link from "next/link";
 import { Star, Search, RefreshCw } from "lucide-react";
-import { useState } from "react";
-import { ThreadListModel } from "@/lib/models/ThreadModel";
+import { useMemo, useState } from "react";
+import { ThreadListModel, ThreadListParams } from "@/lib/models/ThreadModel";
 
 interface ThreadListProps {
-  model: ThreadListModel;
+  model: ThreadListModel | ThreadListParams;
 }
 
 export function ThreadList({ model }: ThreadListProps) {
-  const [query, setQuery] = useState(model.searchQuery);
+  const vm = useMemo(
+    () => (model instanceof ThreadListModel ? model : new ThreadListModel(model)),
+    [model],
+  );
+  const [query, setQuery] = useState(vm.searchQuery);
 
   const visible = query.trim()
-    ? model.items.filter(
+    ? vm.items.filter(
         (item) =>
           item.subject.toLowerCase().includes(query.toLowerCase()) ||
           item.snippet.toLowerCase().includes(query.toLowerCase()),
       )
-    : model.items;
+    : vm.items;
 
   return (
     <div className="w-full space-y-4">
       <div className="flex w-full flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">{model.folderTitle}</h1>
-          <p className="text-sm text-slate-500">{model.total} percakapan</p>
+          <h1 className="text-2xl font-bold">{vm.folderTitle}</h1>
+          <p className="text-sm text-slate-500">{vm.total} percakapan</p>
         </div>
 
         <div className="flex w-full max-w-md items-center gap-2">
@@ -40,7 +44,7 @@ export function ThreadList({ model }: ThreadListProps) {
             />
           </div>
           <Link
-            href={`/${model.folderSlug}`}
+            href={`/${vm.folderSlug}`}
             className="rounded-lg border border-slate-300 bg-white p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
             title="Muat ulang"
           >
@@ -52,7 +56,7 @@ export function ThreadList({ model }: ThreadListProps) {
       <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         {visible.length === 0 ? (
           <div className="p-10 text-center text-sm text-slate-500">
-            Tidak ada email di {model.folderTitle}.
+            Tidak ada email di {vm.folderTitle}.
           </div>
         ) : (
           <ul className="divide-y divide-slate-200 dark:divide-slate-800">

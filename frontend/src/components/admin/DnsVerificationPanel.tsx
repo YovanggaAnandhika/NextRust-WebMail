@@ -1,15 +1,23 @@
 "use client";
 
 import { CheckCircle2, RefreshCw, XCircle } from "lucide-react";
-import { DomainDetailModel } from "@/lib/models/DomainModel";
+import { useMemo } from "react";
+import { DomainDetailModel, DomainItemData } from "@/lib/models/DomainModel";
 import { verifyDomainDnsAction } from "@/lib/actions/domains";
 
 interface DnsVerificationPanelProps {
-  model: DomainDetailModel;
+  model: DomainDetailModel | { domain: DomainItemData };
 }
 
 export function DnsVerificationPanel({ model }: DnsVerificationPanelProps) {
-  const { domain } = model;
+  const vm = useMemo(
+    () =>
+      model instanceof DomainDetailModel
+        ? model
+        : new DomainDetailModel(model.domain),
+    [model],
+  );
+  const { domain } = vm;
 
   return (
     <div className="w-full space-y-4">

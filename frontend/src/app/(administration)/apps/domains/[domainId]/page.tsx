@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { DnsVerificationPanel } from "@/components/admin/DnsVerificationPanel";
-import { DomainDetailModel } from "@/lib/models/DomainModel";
 import { fetchDomains } from "@/lib/queries/admin";
 
 export default async function DomainDetailPage({
@@ -19,7 +18,7 @@ export default async function DomainDetailPage({
 
   return (
     <AdminShell activeMenu="domains">
-      <DnsVerificationPanel model={new DomainDetailModel(domain)} />
+      <DnsVerificationPanel model={{ domain }} />
     </AdminShell>
   );
 }

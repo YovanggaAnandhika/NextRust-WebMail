@@ -1,23 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Send } from "lucide-react";
-import { ComposeModel } from "@/lib/models/ComposeModel";
+import { ComposeModel, ComposeModelConfig } from "@/lib/models/ComposeModel";
 import { sendMailAction } from "@/lib/actions/mail";
 
 interface ComposeEditorProps {
-  model: ComposeModel;
+  model: ComposeModel | ComposeModelConfig;
 }
 
 export function ComposeEditor({ model }: ComposeEditorProps) {
+  const vm = useMemo(
+    () => (model instanceof ComposeModel ? model : new ComposeModel(model)),
+    [model],
+  );
   const router = useRouter();
-  const [toText, setToText] = useState(model.toAddresses.join(", "));
+  const [toText, setToText] = useState(vm.toAddresses.join(", "));
   const [ccText, setCcText] = useState("");
-  const [subject, setSubject] = useState(model.subject);
+  const [subject, setSubject] = useState(vm.subject);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
@@ -41,7 +45,7 @@ export function ComposeEditor({ model }: ComposeEditorProps) {
       .map((s) => s.trim())
       .filter(Boolean);
 
-    const validationError = model.validateInput(toAddresses, subject);
+    const validationError = vm.validateInput(toAddresses, subject);
     if (validationError) {
       setError(validationError);
       return;
@@ -50,13 +54,13 @@ export function ComposeEditor({ model }: ComposeEditorProps) {
     setSending(true);
     setError(null);
     const res = await sendMailAction({
-      mailboxId: model.mailboxId,
+      mailboxId: vm.mailboxId,
       toAddresses,
       ccAddresses,
       subject,
       bodyText: editor?.getText() ?? "",
       bodyHtml: editor?.getHTML() ?? "",
-      inReplyTo: model.inReplyTo,
+      inReplyTo: vm.inReplyTo,
     });
     setSending(false);
 
@@ -84,7 +88,7 @@ export function ComposeEditor({ model }: ComposeEditorProps) {
           <label className="mb-1 block text-xs font-medium text-slate-500">Dari</label>
           <input
             type="text"
-            value={model.fromAddress}
+            value={vm.fromAddress}
             disabled
             className="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
           />
