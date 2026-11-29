@@ -1,0 +1,105 @@
+services:
+  npm:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: dkamail-npm
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "81:81"
+    volumes:
+      - npm_data:/data
+      - npm_letsencrypt:/etc/letsencrypt
+    networks:
+      - dka-internal
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: dkamail-postgres-prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - dkamail_pgdata_prod:/var/lib/postgresql/data
+      - dkamail_pgbackup:/backup
+    networks:
+      - dka-internal
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  clamav:
+    image: clamav/clamav:stable
+    container_name: dkamail-clamav-prod
+    restart: unless-stopped
+    networks:
+      - dka-internal
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  backend:
+    image: ${DOCKER_USER:-yovanggaanandhika}/dka-product-dkamail:core
+    container_name: dkamail-backend-prod
+    restart: unless-stopped
+    ports:
+      - "25:25"
+      - "465:465"
+      - "587:587"
+      - "143:143"
+      - "993:993"
+    volumes:
+      - dkamail_storage_prod:/home/app/storage
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      GRPC_ADDR: 0.0.0.0:50051
+      CLAMAV_ADDR: clamav:3310
+      MASTER_ENCRYPTION_KEY: ${MASTER_ENCRYPTION_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      - postgres
+    networks:
+      - dka-internal
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  frontend:
+    image: ${DOCKER_USER:-yovanggaanandhika}/dka-product-dkamail:ui
+    container_name: dkamail-frontend-prod
+    restart: unless-stopped
+    environment:
+      GRPC_BACKEND_URL: backend:50051
+    depends_on:
+      - backend
+    networks:
+      - dka-internal
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  npm_data:
+  npm_letsencrypt:
+  dkamail_pgdata_prod:
+  dkamail_pgbackup:
+  dkamail_storage_prod:
+
+networks:
+  dka-internal:
+    driver: bridge

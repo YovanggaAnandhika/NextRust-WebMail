@@ -1,0 +1,113 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: dkamail-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dkamail}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dkamail_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-dkamail}
+    ports:
+      - "5432:5432"
+    volumes:
+      - dkamail_pgdata:/var/lib/postgresql/data
+    networks:
+      - dka-internal
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  pgbouncer:
+    image: edoburu/pgbouncer:latest
+    container_name: dkamail-pgbouncer
+    environment:
+      DB_USER: ${POSTGRES_USER:-dkamail}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-dkamail_secret}
+      DB_HOST: postgres
+      DB_NAME: ${POSTGRES_DB:-dkamail}
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 200
+      DEFAULT_POOL_SIZE: 25
+    depends_on:
+      - postgres
+    ports:
+      - "6432:5432"
+    networks:
+      - dka-internal
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  clamav:
+    image: clamav/clamav:stable
+    container_name: dkamail-clamav
+    networks:
+      - dka-internal
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: dkamail-backend
+    volumes:
+      - ./backend:/home/app
+    ports:
+      - "50051:50051" # gRPC
+      - "25:25"       # SMTP Inbound MTA
+      - "465:465"     # SMTPS Submission
+      - "587:587"     # SMTP Submission STARTTLS
+      - "143:143"     # IMAP STARTTLS
+      - "993:993"     # IMAPS
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-dkamail}:${POSTGRES_PASSWORD:-dkamail_secret}@pgbouncer:5432/${POSTGRES_DB:-dkamail}
+      GRPC_ADDR: 0.0.0.0:50051
+      CLAMAV_ADDR: clamav:3310
+      MASTER_ENCRYPTION_KEY: ${MASTER_ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-dkamail-jwt-secret}
+    depends_on:
+      - pgbouncer
+    networks:
+      - dka-internal
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  frontend:
+    image: oven/bun:1.4-alpine
+    container_name: dkamail-frontend
+    working_dir: /home/app
+    command: sh -c "bun install && bun run dev"
+    volumes:
+      - ./frontend:/home/app
+      - ./backend/proto:/home/proto:ro
+    ports:
+      - "3000:3000"
+    environment:
+      GRPC_BACKEND_URL: backend:50051
+      PROTO_DIR: /home/proto
+    depends_on:
+      - backend
+    networks:
+      - dka-internal
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  dkamail_pgdata:
+
+networks:
+  dka-internal:
+    driver: bridge
