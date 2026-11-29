@@ -35,6 +35,7 @@ export class ThreadListModel {
   get folderTitle(): string {
     const map: Record<string, string> = {
       inbox: "Kotak Masuk",
+      starred: "Berbintang",
       sent: "Terkirim",
       drafts: "Draf",
       spam: "Spam",
