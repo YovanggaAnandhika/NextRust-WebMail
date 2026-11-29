@@ -28,7 +28,7 @@ export function DomainTable({ model }: DomainTableProps) {
     : vm.items;
 
   return (
-    <div className="w-full space-y-4">
+    <div className="w-full">
       <PageHeader
         model={{
           breadcrumbs: [
@@ -50,18 +50,20 @@ export function DomainTable({ model }: DomainTableProps) {
         }
       />
 
-      <div className="flex w-full max-w-md items-center rounded-xl border border-subtle bg-surface px-3.5 py-2">
-        <Search className="mr-2 h-4 w-4 text-secondary" />
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari nama domain..."
-          className="w-full bg-transparent text-sm text-primary outline-none placeholder:text-secondary"
-        />
+      <div className="flex w-full items-center border-b border-subtle px-6 py-3">
+        <div className="flex w-full max-w-md items-center rounded-full border border-subtle bg-surface px-3.5 py-2">
+          <Search className="mr-2 h-4 w-4 text-secondary" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Cari nama domain..."
+            className="w-full bg-transparent text-sm text-primary outline-none placeholder:text-secondary"
+          />
+        </div>
       </div>
 
-      <div className="glass-panel w-full overflow-hidden rounded-2xl">
+      <div className="glass-panel w-full overflow-hidden rounded-none border-x-0 border-t-0 shadow-none">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-subtle bg-elevated text-xs uppercase text-secondary">
             <tr>

@@ -25,14 +25,16 @@ export default async function ComposePage({
             backHref: "/inbox",
           }}
         />
-        <ComposeEditor
-          model={{
-            mailboxId: mailbox?.id ?? "",
-            fromAddress: mailbox?.email ?? "user@dkamail.local",
-            defaultTo: sp.to ? [sp.to] : [],
-            defaultSubject: sp.subject ?? "",
-          }}
-        />
+        <div className="p-6">
+          <ComposeEditor
+            model={{
+              mailboxId: mailbox?.id ?? "",
+              fromAddress: mailbox?.email ?? "user@dkamail.local",
+              defaultTo: sp.to ? [sp.to] : [],
+              defaultSubject: sp.subject ?? "",
+            }}
+          />
+        </div>
       </div>
     </MailShell>
   );

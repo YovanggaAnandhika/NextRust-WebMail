@@ -88,7 +88,7 @@ export function ThreadList({ model }: ThreadListProps) {
   ];
 
   return (
-    <div className="w-full space-y-4">
+    <div className="w-full">
       <PageHeader
         model={{
           breadcrumbs: [{ label: "Webmail", href: "/inbox" }, { label: vm.folderTitle }],
@@ -110,7 +110,7 @@ export function ThreadList({ model }: ThreadListProps) {
 
       <form
         onSubmit={handleServerSearch}
-        className="flex w-full flex-wrap items-center justify-between gap-3"
+        className="flex w-full flex-wrap items-center justify-between gap-3 border-b border-subtle px-6 py-3"
       >
         <div className="flex min-w-[260px] max-w-md flex-1 items-center rounded-xl border border-subtle bg-surface px-3.5 py-2 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
           <Search className="mr-2.5 h-4 w-4 text-secondary" strokeWidth={1.75} />
@@ -153,7 +153,7 @@ export function ThreadList({ model }: ThreadListProps) {
         </div>
       </form>
 
-      <div className="glass-panel w-full overflow-hidden rounded-2xl">
+      <div className="glass-panel w-full overflow-hidden rounded-none border-x-0 border-t-0 shadow-none">
         <div className="flex flex-wrap items-center justify-between border-b border-subtle px-3 py-2">
           {isInbox ? (
             <div className="flex items-center gap-1.5">

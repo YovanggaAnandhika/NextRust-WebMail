@@ -111,7 +111,7 @@ export function ThreadView({ model, mailboxId }: ThreadViewProps) {
         }
       />
 
-      <div className="space-y-3">
+      <div className="space-y-3 px-6">
         {model.messages.map((msg) => (
           <ThreadMessageCard
             key={msg.id}
@@ -122,7 +122,7 @@ export function ThreadView({ model, mailboxId }: ThreadViewProps) {
       </div>
 
       {!replyMode ? (
-        <div className="flex flex-wrap items-center gap-2.5 pt-1">
+        <div className="flex flex-wrap items-center gap-2.5 px-6 pb-6 pt-1">
           <button
             type="button"
             onClick={() => setReplyMode("reply")}
@@ -149,7 +149,8 @@ export function ThreadView({ model, mailboxId }: ThreadViewProps) {
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSendInline} className="glass-panel w-full space-y-3 rounded-2xl p-5">
+        <div className="px-6 pb-6">
+          <form onSubmit={handleSendInline} className="glass-panel w-full space-y-3 rounded-2xl p-5">
           <div className="flex items-center justify-between border-b border-subtle pb-2.5">
             <span className="text-xs font-semibold text-primary">
               {replyMode === "forward"
@@ -195,6 +196,7 @@ export function ThreadView({ model, mailboxId }: ThreadViewProps) {
             </button>
           </div>
         </form>
+        </div>
       )}
     </div>
   );

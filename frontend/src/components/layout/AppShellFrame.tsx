@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Menu, Search, SlidersHorizontal } from "lucide-react";
 import { ThemeToggle } from "@/contexts/ThemeProvider";
 import { NavbarUserMenu } from "@/components/layout/NavbarUserMenu";
 
@@ -49,48 +50,67 @@ export function AppShellFrame({
   children,
 }: AppShellFrameProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const [navQuery, setNavQuery] = useState("");
+  const router = useRouter();
+
+  const handleNavbarSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = navQuery.trim();
+    router.push(q ? `/inbox?q=${encodeURIComponent(q)}` : "/inbox");
+  };
 
   return (
-    <div className="flex min-h-screen w-full flex-col text-primary">
-      <header className="glass-navbar sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-4 px-4">
+    <div className="flex h-screen w-full flex-col overflow-hidden text-primary">
+      <header className="glass-navbar z-30 flex h-16 w-full shrink-0 items-center justify-between gap-4 px-4">
         <div className="flex items-center gap-3">
-          <Link href={brandHref} className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-foreground shadow-sm">
-              {brandIcon}
-            </div>
-            <div>
-              <span className="text-base font-bold tracking-tight">{brandTitle}</span>
-              <span className="block text-[10px] leading-none text-secondary">
-                {brandSubtitle}
-              </span>
-            </div>
-          </Link>
+          <div className="flex w-64 shrink-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setCollapsed((prev) => !prev)}
+              title={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
+              aria-label={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
+            >
+              <Menu className="h-5 w-5" strokeWidth={1.75} />
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setCollapsed((prev) => !prev)}
-            title={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
-            aria-label={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
-            className="ml-1 flex h-8 w-8 items-center justify-center rounded-lg border border-subtle bg-elevated text-secondary hover:bg-muted hover:text-primary active:scale-95"
-          >
-            {collapsed ? (
-              <PanelLeftOpen className="h-4 w-4" strokeWidth={1.75} />
-            ) : (
-              <PanelLeftClose className="h-4 w-4" strokeWidth={1.75} />
-            )}
-          </button>
-        </div>
-
-        {navbarSearch && (
-          <div className="hidden max-w-xl flex-1 items-center rounded-xl border border-subtle bg-elevated px-3.5 py-2 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15 md:flex">
-            <Search className="mr-2.5 h-4 w-4 text-secondary" strokeWidth={1.75} />
-            <input
-              type="text"
-              placeholder="Telusuri email, pengirim, atau subjek..."
-              className="w-full bg-transparent text-sm text-primary outline-none placeholder:text-secondary"
-            />
+            <Link href={brandHref} className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-foreground shadow-sm">
+                {brandIcon}
+              </div>
+              <div>
+                <span className="text-base font-bold tracking-tight">{brandTitle}</span>
+                <span className="block text-[10px] leading-none text-secondary">
+                  {brandSubtitle}
+                </span>
+              </div>
+            </Link>
           </div>
-        )}
+
+          {navbarSearch && (
+            <form
+              onSubmit={handleNavbarSearch}
+              className="hidden w-[520px] max-w-2xl items-center rounded-full border border-subtle bg-elevated px-4 py-2 focus-within:border-accent focus-within:bg-surface focus-within:ring-2 focus-within:ring-accent/15 md:flex"
+            >
+              <Search className="mr-3 h-4 w-4 shrink-0 text-secondary" strokeWidth={1.75} />
+              <input
+                type="text"
+                value={navQuery}
+                onChange={(e) => setNavQuery(e.target.value)}
+                placeholder="Telusuri email"
+                className="w-full bg-transparent text-sm text-primary outline-none placeholder:text-secondary"
+              />
+              <button
+                type="submit"
+                title="Opsi penelusuran"
+                aria-label="Opsi penelusuran"
+                className="ml-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-secondary hover:bg-muted hover:text-primary"
+              >
+                <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} />
+              </button>
+            </form>
+          )}
+        </div>
 
         <div className="flex items-center gap-2.5">
           {navbarExtra}
@@ -99,9 +119,9 @@ export function AppShellFrame({
         </div>
       </header>
 
-      <div className="flex flex-1 w-full">
+      <div className="flex min-h-0 flex-1 w-full overflow-hidden">
         <aside
-          className={`glass-panel flex shrink-0 flex-col justify-between border-y-0 border-l-0 transition-all duration-200 ${
+          className={`glass-panel flex h-full shrink-0 flex-col justify-between overflow-y-auto border-y-0 border-l-0 transition-all duration-200 ${
             collapsed ? "w-[76px] px-2.5 py-4" : "w-72 p-4"
           }`}
         >
@@ -110,7 +130,7 @@ export function AppShellFrame({
               <Link
                 href={cta.href}
                 title={cta.label}
-                className={`flex items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-accent-foreground shadow-sm hover:opacity-95 active:scale-[0.98] ${
+                className={`flex items-center justify-center gap-2 rounded-2xl bg-accent font-semibold text-accent-foreground shadow-sm hover:opacity-95 active:scale-[0.98] ${
                   collapsed ? "h-11 w-full" : "w-full px-4 py-3 text-sm"
                 }`}
               >
@@ -168,7 +188,7 @@ export function AppShellFrame({
           {!collapsed && footer}
         </aside>
 
-        <main className="flex-1 w-full overflow-x-hidden p-6">{children}</main>
+        <main className="h-full flex-1 w-full overflow-y-auto overflow-x-hidden">{children}</main>
       </div>
     </div>
   );

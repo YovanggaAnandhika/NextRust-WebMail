@@ -19,7 +19,7 @@ export function PageHeader({ model, actions }: PageHeaderProps) {
   const router = useRouter();
 
   return (
-    <div className="w-full space-y-2 border-b border-subtle pb-4">
+    <div className="w-full space-y-2 border-b border-subtle px-6 py-4">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs">
         {vm.breadcrumbs.map((crumb, idx) => {
           const isLast = idx === vm.breadcrumbs.length - 1;
