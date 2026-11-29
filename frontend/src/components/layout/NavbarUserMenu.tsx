@@ -47,9 +47,9 @@ export function NavbarUserMenu({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex items-center gap-2.5 rounded-full border border-subtle bg-elevated py-1 pl-1.5 pr-3 transition hover:bg-muted"
+        className="flex items-center gap-2 rounded-full border border-subtle bg-elevated p-1 transition hover:bg-muted sm:gap-2.5 sm:py-1 sm:pl-1.5 sm:pr-3"
       >
-        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-foreground">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-foreground">
           {initials || "DK"}
         </div>
         <div className="hidden text-left sm:block">
@@ -58,7 +58,7 @@ export function NavbarUserMenu({
           </div>
           <div className="text-[10px] leading-tight text-secondary">{email}</div>
         </div>
-        <ChevronDown className="h-3.5 w-3.5 text-secondary" />
+        <ChevronDown className="hidden h-3.5 w-3.5 text-secondary sm:block" />
       </button>
 
       {open && (
@@ -77,7 +77,7 @@ export function NavbarUserMenu({
               <KeyRound className="h-4 w-4 text-secondary" />
               <div>
                 <div className="font-medium">App Passwords</div>
-                <div className="text-[11px] text-secondary">Koneksi SMTP & IMAP</div>
+                <div className="text-[11px] text-secondary">Kata sandi aplikasi</div>
               </div>
             </Link>
 
@@ -89,7 +89,7 @@ export function NavbarUserMenu({
               <Settings className="h-4 w-4 text-secondary" />
               <div>
                 <div className="font-medium">Pengaturan Webmail</div>
-                <div className="text-[11px] text-secondary">Tanda tangan, label &amp; IMAP</div>
+                <div className="text-[11px] text-secondary">Tanda tangan, label &amp; filter</div>
               </div>
             </Link>
 

@@ -50,6 +50,7 @@ export function AppShellFrame({
   children,
 }: AppShellFrameProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [navQuery, setNavQuery] = useState("");
   const router = useRouter();
 
@@ -61,12 +62,18 @@ export function AppShellFrame({
 
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden text-primary">
-      <header className="glass-navbar z-30 flex h-16 w-full shrink-0 items-center justify-between gap-4 px-4">
-        <div className="flex items-center gap-3">
-          <div className="flex w-64 shrink-0 items-center gap-3">
+      <header className="glass-navbar z-30 flex h-16 w-full shrink-0 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3 md:w-64">
             <button
               type="button"
-              onClick={() => setCollapsed((prev) => !prev)}
+              onClick={() => {
+                if (window.innerWidth < 768) {
+                  setMobileOpen((prev) => !prev);
+                } else {
+                  setCollapsed((prev) => !prev);
+                }
+              }}
               title={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
               aria-label={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
@@ -74,13 +81,15 @@ export function AppShellFrame({
               <Menu className="h-5 w-5" strokeWidth={1.75} />
             </button>
 
-            <Link href={brandHref} className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-foreground shadow-sm">
+            <Link href={brandHref} className="flex items-center gap-2 sm:gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground shadow-sm">
                 {brandIcon}
               </div>
-              <div>
-                <span className="text-base font-bold tracking-tight">{brandTitle}</span>
-                <span className="block text-[10px] leading-none text-secondary">
+              <div className="min-w-0">
+                <span className="block truncate text-sm font-bold tracking-tight sm:text-base">
+                  {brandTitle}
+                </span>
+                <span className="hidden truncate text-[10px] leading-none text-secondary sm:block">
                   {brandSubtitle}
                 </span>
               </div>
@@ -112,28 +121,40 @@ export function AppShellFrame({
           )}
         </div>
 
-        <div className="flex items-center gap-2.5">
-          {navbarExtra}
-          {mode === "mail" && (
-            <Link
-              href="/settings/general"
-              title="Pengaturan"
-              aria-label="Pengaturan"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-subtle bg-elevated text-secondary transition hover:bg-muted hover:text-primary active:scale-95"
-            >
-              <Settings className="h-4 w-4" strokeWidth={1.75} />
-            </Link>
-          )}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          <div className="hidden items-center gap-2 sm:flex">
+            {navbarExtra}
+            {mode === "mail" && (
+              <Link
+                href="/settings/general"
+                title="Pengaturan"
+                aria-label="Pengaturan"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-subtle bg-elevated text-secondary transition hover:bg-muted hover:text-primary active:scale-95"
+              >
+                <Settings className="h-4 w-4" strokeWidth={1.75} />
+              </Link>
+            )}
+          </div>
           <ThemeToggle />
           <NavbarUserMenu mode={mode} />
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1 w-full overflow-hidden">
+      <div className="relative flex min-h-0 w-full flex-1 overflow-hidden">
+        {mobileOpen && (
+          <button
+            type="button"
+            aria-label="Tutup menu"
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 top-16 z-30 bg-black/50 md:hidden"
+          />
+        )}
         <aside
-          className={`glass-panel flex h-full shrink-0 flex-col justify-between overflow-y-auto border-y-0 border-l-0 transition-all duration-200 ${
-            collapsed ? "w-[76px] px-2.5 py-4" : "w-72 p-4"
-          }`}
+          className={`glass-panel h-full shrink-0 flex-col justify-between overflow-y-auto border-y-0 border-l-0 transition-all duration-200 ${
+            mobileOpen
+              ? "fixed inset-y-16 left-0 z-40 flex w-72 p-4"
+              : "hidden md:flex"
+          } ${collapsed ? "md:w-[76px] md:px-2.5 md:py-4" : "md:w-72 md:p-4"}`}
         >
           <div className="space-y-6">
             {cta && (
@@ -202,9 +223,9 @@ export function AppShellFrame({
           <main className="flex min-h-0 flex-1 w-full flex-col overflow-y-auto overflow-x-hidden">
             {children}
           </main>
-          <footer className="glass-navbar z-20 flex h-12 shrink-0 items-center justify-between border-t border-subtle px-6 text-xs text-secondary">
-            <span>DKAMAIL Enterprise Mail Server • SMTP/IMAP + Pure gRPC</span>
-            <span>&copy; {new Date().getFullYear()} DKA</span>
+          <footer className="glass-navbar z-20 flex h-12 shrink-0 items-center justify-between gap-4 whitespace-nowrap border-t border-subtle px-4 text-xs text-secondary sm:px-6">
+            <span className="truncate font-medium">DKAMAIL</span>
+            <span className="shrink-0">&copy; {new Date().getFullYear()} DKA</span>
           </footer>
         </div>
       </div>

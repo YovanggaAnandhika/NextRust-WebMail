@@ -127,7 +127,7 @@ export async function MailShell({ activeFolder, children }: MailShellProps) {
     <AppShellFrame
       mode="mail"
       brandTitle="DKAMAIL"
-      brandSubtitle="Enterprise Mail Server"
+      brandSubtitle="Webmail"
       brandHref="/inbox"
       brandIcon={<Mail className="h-4 w-4" strokeWidth={1.75} />}
       activeKey={activeFolder}
