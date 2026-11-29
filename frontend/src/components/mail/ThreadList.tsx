@@ -22,6 +22,7 @@ import {
 import { useMemo, useState } from "react";
 import { ThreadListModel, ThreadListParams } from "@/lib/models/ThreadModel";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PaginationBar } from "@/components/ui/PaginationBar";
 
 interface ThreadListProps {
   model: ThreadListModel | ThreadListParams;
@@ -328,6 +329,15 @@ export function ThreadList({ model }: ThreadListProps) {
             })}
           </ul>
         )}
+
+        <PaginationBar
+          model={{
+            page: vm.page,
+            perPage: vm.perPage,
+            total: vm.total,
+            basePath: `/${vm.folderSlug}`,
+          }}
+        />
       </div>
     </div>
   );

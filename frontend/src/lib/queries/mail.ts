@@ -73,6 +73,8 @@ export async function fetchActiveMailbox(): Promise<{ id: string; email: string 
 export async function fetchFolderThreads(
   mailboxId: string,
   folderSlug: string,
+  page = 1,
+  perPage = 25,
 ): Promise<{ items: ThreadSummaryData[]; total: number }> {
   const token = await getSessionToken();
   if (!token || !mailboxId) return { items: [], total: 0 };
@@ -87,7 +89,7 @@ export async function fetchFolderThreads(
 
     return await new Promise((resolve) => {
       client.ListThreads(
-        { mailbox_id: mailboxId, folder_slug: folderSlug, search_query: "", page: 1, per_page: 25 },
+        { mailbox_id: mailboxId, folder_slug: folderSlug, search_query: "", page, per_page: perPage },
         md,
         (err, res) => {
           if (err || !res) {

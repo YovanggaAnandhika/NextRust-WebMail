@@ -57,7 +57,10 @@ interface GrpcQueueClient extends grpc.Client {
   ): void;
 }
 
-export async function fetchDomains(): Promise<{ items: DomainItemData[]; total: number }> {
+export async function fetchDomains(
+  page = 1,
+  perPage = 25,
+): Promise<{ items: DomainItemData[]; total: number }> {
   const token = await getSessionToken();
   if (!token) return { items: [], total: 0 };
 
@@ -70,7 +73,7 @@ export async function fetchDomains(): Promise<{ items: DomainItemData[]; total: 
     const md = createAuthMetadata(token);
 
     return await new Promise((resolve) => {
-      client.ListDomains({ page: 1, per_page: 50 }, md, (err, res) => {
+      client.ListDomains({ page, per_page: perPage }, md, (err, res) => {
         if (err || !res) {
           resolve({ items: [], total: 0 });
           return;
@@ -102,7 +105,7 @@ export async function fetchDomains(): Promise<{ items: DomainItemData[]; total: 
   }
 }
 
-export async function fetchQueueJobs() {
+export async function fetchQueueJobs(page = 1, perPage = 25) {
   const token = await getSessionToken();
   if (!token) return { items: [], total: 0 };
 
@@ -125,7 +128,7 @@ export async function fetchQueueJobs() {
       }>;
       total: number;
     }>((resolve) => {
-      client.ListQueueJobs({ status: "", page: 1, per_page: 50 }, md, (err, res) => {
+      client.ListQueueJobs({ status: "", page, per_page: perPage }, md, (err, res) => {
         if (err || !res) {
           resolve({ items: [], total: 0 });
           return;

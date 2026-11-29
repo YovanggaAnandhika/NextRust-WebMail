@@ -14,6 +14,8 @@ export interface ThreadListParams {
   mailboxId: string;
   items: ThreadSummaryData[];
   total: number;
+  page?: number;
+  perPage?: number;
   searchQuery?: string;
 }
 
@@ -22,6 +24,8 @@ export class ThreadListModel {
   readonly mailboxId: string;
   readonly items: ThreadSummaryData[];
   readonly total: number;
+  readonly page: number;
+  readonly perPage: number;
   searchQuery: string;
 
   constructor(params: ThreadListParams) {
@@ -29,6 +33,8 @@ export class ThreadListModel {
     this.mailboxId = params.mailboxId;
     this.items = params.items;
     this.total = params.total;
+    this.page = params.page ?? 1;
+    this.perPage = params.perPage ?? 25;
     this.searchQuery = params.searchQuery ?? "";
   }
 

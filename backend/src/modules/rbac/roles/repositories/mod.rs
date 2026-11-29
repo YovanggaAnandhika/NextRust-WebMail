@@ -38,7 +38,7 @@ impl RoleRepository {
         if let Some(s) = scope {
             qb.push(" WHERE scope = ").push_bind(s);
         }
-        qb.push(" ORDER BY created_at ASC LIMIT ")
+        qb.push(" ORDER BY created_at DESC LIMIT ")
             .push_bind(page.limit())
             .push(" OFFSET ")
             .push_bind(page.offset());

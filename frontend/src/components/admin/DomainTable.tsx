@@ -6,9 +6,10 @@ import { CheckCircle2, Clock, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DomainItemData, DomainListModel } from "@/lib/models/DomainModel";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PaginationBar } from "@/components/ui/PaginationBar";
 
 interface DomainTableProps {
-  model: DomainListModel | { items: DomainItemData[]; total: number };
+  model: DomainListModel | { items: DomainItemData[]; total: number; page?: number; perPage?: number };
 }
 
 export function DomainTable({ model }: DomainTableProps) {
@@ -16,7 +17,7 @@ export function DomainTable({ model }: DomainTableProps) {
     () =>
       model instanceof DomainListModel
         ? model
-        : new DomainListModel(model.items, model.total),
+        : new DomainListModel(model.items, model.total, model.page, model.perPage),
     [model],
   );
   const router = useRouter();
@@ -103,6 +104,15 @@ export function DomainTable({ model }: DomainTableProps) {
             )}
           </tbody>
         </table>
+
+        <PaginationBar
+          model={{
+            page: vm.page,
+            perPage: vm.perPage,
+            total: vm.total,
+            basePath: "/apps/domains",
+          }}
+        />
       </div>
     </div>
   );
