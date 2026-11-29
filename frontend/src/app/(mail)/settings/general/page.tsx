@@ -10,17 +10,17 @@ export default async function SettingsGeneralPage() {
 
   return (
     <MailShell activeFolder="settings">
-      <div className="w-full">
+      <div className="glass-panel min-h-full w-full rounded-none border-x-0 border-t-0 shadow-none">
         <SettingsTabs activeTab="general" />
-        <div className="space-y-4 p-4 sm:p-6">
-          <div className="glass-panel rounded-2xl p-5">
-            <h1 className="text-base font-semibold text-primary">Identitas Mailbox Aktif</h1>
-            <p className="mt-1 text-sm text-secondary">
-              Alamat email utama:{" "}
-              <span className="font-mono font-medium text-primary">
-                {mailbox?.email ?? "Belum ada mailbox"}
-              </span>
-            </p>
+        <div className="divide-y divide-subtle">
+          <div className="flex flex-col gap-1 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="text-sm font-semibold text-primary">Identitas Mailbox Aktif</h1>
+              <p className="text-xs text-secondary">Alamat pengirim utama untuk webmail &amp; SMTP</p>
+            </div>
+            <span className="font-mono text-sm font-medium text-primary">
+              {mailbox?.email ?? "Belum ada mailbox"}
+            </span>
           </div>
           <SignatureManager mailboxId={mailbox?.id ?? ""} initialItems={signatures} />
         </div>

@@ -5,15 +5,15 @@ import { Server, KeyRound } from "lucide-react";
 export default function SettingsImapPopPage() {
   return (
     <MailShell activeFolder="settings">
-      <div className="w-full">
+      <div className="glass-panel min-h-full w-full rounded-none border-x-0 border-t-0 shadow-none">
         <SettingsTabs activeTab="imap-pop" />
-        <div className="grid w-full grid-cols-1 gap-4 p-4 sm:p-6 md:grid-cols-2">
-          <div className="glass-panel rounded-2xl p-5">
-            <div className="mb-3 flex items-center gap-2 font-semibold text-primary">
+        <div className="divide-y divide-subtle">
+          <div className="px-6 py-5">
+            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary">
               <Server className="h-4 w-4 text-accent" strokeWidth={1.75} />
               SMTP Outgoing (Kirim Email)
             </div>
-            <dl className="space-y-2 text-sm">
+            <dl className="max-w-md space-y-2 text-sm">
               <div className="flex justify-between">
                 <dt className="text-secondary">Server</dt>
                 <dd className="font-mono text-primary">mail.dkaapis.com</dd>
@@ -29,12 +29,12 @@ export default function SettingsImapPopPage() {
             </dl>
           </div>
 
-          <div className="glass-panel rounded-2xl p-5">
-            <div className="mb-3 flex items-center gap-2 font-semibold text-primary">
+          <div className="px-6 py-5">
+            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary">
               <KeyRound className="h-4 w-4 text-success" strokeWidth={1.75} />
               IMAP Incoming (Sinkronisasi)
             </div>
-            <dl className="space-y-2 text-sm">
+            <dl className="max-w-md space-y-2 text-sm">
               <div className="flex justify-between">
                 <dt className="text-secondary">Server</dt>
                 <dd className="font-mono text-primary">mail.dkaapis.com</dd>

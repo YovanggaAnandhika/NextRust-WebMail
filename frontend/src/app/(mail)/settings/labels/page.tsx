@@ -10,11 +10,9 @@ export default async function SettingsLabelsPage() {
 
   return (
     <MailShell activeFolder="settings">
-      <div className="w-full">
+      <div className="glass-panel min-h-full w-full rounded-none border-x-0 border-t-0 shadow-none">
         <SettingsTabs activeTab="labels" />
-        <div className="p-4 sm:p-6">
-          <LabelManager mailboxId={mailbox?.id ?? ""} initialFolders={folders} />
-        </div>
+        <LabelManager mailboxId={mailbox?.id ?? ""} initialFolders={folders} />
       </div>
     </MailShell>
   );

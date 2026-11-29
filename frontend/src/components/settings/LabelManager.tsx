@@ -32,19 +32,19 @@ export function LabelManager({ mailboxId, initialFolders }: LabelManagerProps) {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="glass-panel rounded-2xl p-5">
-        <div className="mb-3 flex items-center gap-2 font-semibold text-primary">
+    <div className="divide-y divide-subtle">
+      <div className="px-6 py-5">
+        <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary">
           <Tag className="h-4 w-4 text-accent" strokeWidth={1.75} />
           <span>Buat Label Baru</span>
         </div>
-        <form onSubmit={handleCreate} className="flex flex-wrap items-center gap-2.5">
+        <form onSubmit={handleCreate} className="flex max-w-2xl flex-wrap items-center gap-2.5">
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Nama label (mis. Bank, Tagihan, Proyek)"
-            className="min-w-[240px] flex-1 rounded-xl border border-subtle bg-app px-3.5 py-2 text-sm text-primary outline-none focus:border-accent"
+            className="min-w-[240px] flex-1 rounded-xl border border-subtle bg-elevated px-3.5 py-2 text-sm text-primary outline-none focus:border-accent"
           />
           <button
             type="submit"
@@ -58,14 +58,14 @@ export function LabelManager({ mailboxId, initialFolders }: LabelManagerProps) {
         {error && <p className="mt-2 text-xs text-danger">{error}</p>}
       </div>
 
-      <div className="glass-panel divide-y divide-subtle rounded-2xl">
+      <div className="divide-y divide-subtle">
         {customLabels.length === 0 ? (
-          <p className="p-5 text-sm text-secondary">
+          <p className="px-6 py-5 text-sm text-secondary">
             Belum ada label kustom. Buat label di atas untuk mengelompokkan email Anda.
           </p>
         ) : (
           customLabels.map((folder) => (
-            <div key={folder.id} className="flex items-center justify-between gap-4 p-4">
+            <div key={folder.id} className="flex items-center justify-between gap-4 px-6 py-4">
               <div className="flex items-center gap-2.5">
                 <Tag className="h-4 w-4 text-secondary" strokeWidth={1.75} />
                 <div>

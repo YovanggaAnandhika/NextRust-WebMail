@@ -43,21 +43,21 @@ export function SignatureManager({ mailboxId, initialItems }: SignatureManagerPr
   };
 
   return (
-    <div className="space-y-4">
-      <div className="glass-panel rounded-2xl p-5">
-        <div className="mb-4 flex items-center gap-2 font-semibold text-primary">
+    <div className="divide-y divide-subtle">
+      <div className="px-6 py-5">
+        <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-primary">
           <FileSignature className="h-4 w-4 text-accent" strokeWidth={1.75} />
           <span>Tanda Tangan Email (Signature)</span>
         </div>
 
-        <form onSubmit={handleSave} className="space-y-3">
+        <form onSubmit={handleSave} className="max-w-3xl space-y-3">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Nama tanda tangan (mis. Resmi Kantor)"
-              className="rounded-xl border border-subtle bg-app px-3.5 py-2 text-sm text-primary outline-none focus:border-accent"
+              className="rounded-xl border border-subtle bg-elevated px-3.5 py-2 text-sm text-primary outline-none focus:border-accent"
             />
             <label className="flex items-center gap-2 text-sm text-secondary">
               <input
@@ -74,7 +74,7 @@ export function SignatureManager({ mailboxId, initialItems }: SignatureManagerPr
             value={textBody}
             onChange={(e) => setTextBody(e.target.value)}
             placeholder="Isi tanda tangan email..."
-            className="w-full rounded-xl border border-subtle bg-app px-3.5 py-2.5 text-sm text-primary outline-none focus:border-accent"
+            className="w-full rounded-xl border border-subtle bg-elevated px-3.5 py-2.5 text-sm text-primary outline-none focus:border-accent"
           />
           {error && <p className="text-xs text-danger">{error}</p>}
           <button
@@ -88,12 +88,12 @@ export function SignatureManager({ mailboxId, initialItems }: SignatureManagerPr
         </form>
       </div>
 
-      <div className="glass-panel divide-y divide-subtle rounded-2xl">
+      <div className="divide-y divide-subtle">
         {initialItems.length === 0 ? (
-          <p className="p-5 text-sm text-secondary">Belum ada tanda tangan tersimpan.</p>
+          <p className="px-6 py-5 text-sm text-secondary">Belum ada tanda tangan tersimpan.</p>
         ) : (
           initialItems.map((sig) => (
-            <div key={sig.id} className="flex items-start justify-between gap-4 p-4">
+            <div key={sig.id} className="flex items-start justify-between gap-4 px-6 py-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-primary">{sig.name}</span>

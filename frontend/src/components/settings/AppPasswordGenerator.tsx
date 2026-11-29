@@ -38,19 +38,19 @@ export function AppPasswordGenerator({ mailboxId }: AppPasswordGeneratorProps) {
   };
 
   return (
-    <div className="glass-panel w-full space-y-4 rounded-2xl p-5">
-      <div className="flex items-center gap-2 font-semibold text-primary">
+    <div className="w-full space-y-4 px-6 py-5">
+      <div className="flex items-center gap-2 text-sm font-semibold text-primary">
         <KeyRound className="h-4 w-4 text-accent" strokeWidth={1.75} />
         <span>Buat App Password Baru</span>
       </div>
 
-      <form onSubmit={handleGenerate} className="flex flex-wrap items-center gap-2.5">
+      <form onSubmit={handleGenerate} className="flex max-w-2xl flex-wrap items-center gap-2.5">
         <input
           type="text"
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           placeholder="Nama perangkat/aplikasi (mis. Thunderbird MacBook, Laravel App)"
-          className="min-w-[240px] flex-1 rounded-xl border border-subtle bg-app px-3.5 py-2 text-sm text-primary outline-none focus:border-accent"
+          className="min-w-[240px] flex-1 rounded-xl border border-subtle bg-elevated px-3.5 py-2 text-sm text-primary outline-none focus:border-accent"
         />
         <button
           type="submit"

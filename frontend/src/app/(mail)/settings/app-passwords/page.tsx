@@ -12,17 +12,17 @@ export default async function AppPasswordsPage() {
 
   return (
     <MailShell activeFolder="settings">
-      <div className="w-full">
+      <div className="glass-panel min-h-full w-full rounded-none border-x-0 border-t-0 shadow-none">
         <SettingsTabs activeTab="app-passwords" />
-        <div className="space-y-4 p-4 sm:p-6">
+        <div className="divide-y divide-subtle">
           <AppPasswordGenerator mailboxId={mailbox?.id ?? ""} />
 
-          <div className="glass-panel divide-y divide-subtle rounded-2xl">
+          <div className="divide-y divide-subtle">
             {appPasswords.length === 0 ? (
-              <p className="p-5 text-sm text-secondary">Belum ada App Password aktif.</p>
+              <p className="px-6 py-5 text-sm text-secondary">Belum ada App Password aktif.</p>
             ) : (
               appPasswords.map((item) => (
-                <div key={item.id} className="flex items-center justify-between gap-4 p-4">
+                <div key={item.id} className="flex items-center justify-between gap-4 px-6 py-4">
                   <div className="flex items-center gap-2.5">
                     <KeyRound className="h-4 w-4 text-secondary" strokeWidth={1.75} />
                     <div>
