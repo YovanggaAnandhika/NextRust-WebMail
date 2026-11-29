@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package dkamail.attachments;
+
+import "attachments/attachments.common.proto";
+
+service AttachmentService {
+  rpc InitUpload(InitAttachmentUploadRequest) returns (InitAttachmentUploadResponse);
+  rpc UploadChunk(UploadAttachmentChunkRequest) returns (UploadAttachmentChunkResponse);
+  rpc DownloadAttachment(DownloadAttachmentRequest) returns (DownloadAttachmentResponse);
+}

@@ -65,6 +65,7 @@ impl MessageService {
         mailbox_id: Uuid,
         folder_slug: &str,
         search: Option<&str>,
+        filter_mode: Option<&str>,
         page: PageQuery,
     ) -> AppResult<(Vec<ThreadEntity>, i64)> {
         let folder_id = self
@@ -72,7 +73,9 @@ impl MessageService {
             .find_folder_id(mailbox_id, folder_slug)
             .await?
             .ok_or_else(|| AppError::NotFound(format!("Folder '{folder_slug}' tidak ditemukan")))?;
-        self.repo.list_threads(mailbox_id, folder_id, search, page).await
+        self.repo
+            .list_threads(mailbox_id, folder_id, search, filter_mode, page)
+            .await
     }
 
     pub async fn get_thread(&self, thread_id: Uuid) -> AppResult<(ThreadEntity, Vec<HydratedMessage>)> {
@@ -196,6 +199,27 @@ impl MessageService {
             }
         }
         Ok(())
+    }
+
+    pub async fn bulk_update_thread_flags(
+        &self,
+        thread_ids: &[Uuid],
+        mark_read: bool,
+        toggle_star: bool,
+        move_to_folder_slug: Option<&str>,
+    ) -> AppResult<()> {
+        for &id in thread_ids {
+            self.update_thread_flags(id, mark_read, toggle_star, move_to_folder_slug)
+                .await?;
+        }
+        Ok(())
+    }
+
+    pub async fn get_folder_counts(
+        &self,
+        mailbox_id: Uuid,
+    ) -> AppResult<std::collections::HashMap<String, i32>> {
+        self.repo.get_folder_unread_counts(mailbox_id).await
     }
 
     async fn read_decrypted_body(&self, msg: &MessageEntity) -> AppResult<StoredBodyPayload> {

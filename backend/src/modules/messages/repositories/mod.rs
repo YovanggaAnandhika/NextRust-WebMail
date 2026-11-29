@@ -6,6 +6,7 @@ use crate::modules::messages::models::{
     MessageEntity, MessageRecipientEntity, ThreadEntity,
 };
 use sqlx::PgPool;
+use std::collections::HashMap;
 use uuid::Uuid;
 
 #[derive(Debug, Clone)]
@@ -40,20 +41,14 @@ impl MessageRepository {
         mailbox_id: Uuid,
         folder_id: Uuid,
         search: Option<&str>,
+        filter_mode: Option<&str>,
         page: PageQuery,
     ) -> AppResult<(Vec<ThreadEntity>, i64)> {
         let mut count_qb = self.threads.query_builder(
             "SELECT COUNT(DISTINCT t.id) FROM threads t INNER JOIN messages m ON m.thread_id = t.id WHERE t.mailbox_id = ",
         );
         count_qb.push_bind(mailbox_id).push(" AND m.folder_id = ").push_bind(folder_id);
-        if let Some(q) = search {
-            count_qb
-                .push(" AND (t.subject_normalized ILIKE ")
-                .push_bind(format!("%{q}%"))
-                .push(" OR m.snippet ILIKE ")
-                .push_bind(format!("%{q}%"))
-                .push(")");
-        }
+        apply_thread_filters(&mut count_qb, search, filter_mode);
         let total: i64 = count_qb
             .build_query_scalar()
             .fetch_one(self.threads.pool())
@@ -63,13 +58,7 @@ impl MessageRepository {
             "SELECT DISTINCT t.* FROM threads t INNER JOIN messages m ON m.thread_id = t.id WHERE t.mailbox_id = ",
         );
         qb.push_bind(mailbox_id).push(" AND m.folder_id = ").push_bind(folder_id);
-        if let Some(q) = search {
-            qb.push(" AND (t.subject_normalized ILIKE ")
-                .push_bind(format!("%{q}%"))
-                .push(" OR m.snippet ILIKE ")
-                .push_bind(format!("%{q}%"))
-                .push(")");
-        }
+        apply_thread_filters(&mut qb, search, filter_mode);
         qb.push(" ORDER BY t.last_message_at DESC LIMIT ")
             .push_bind(page.limit())
             .push(" OFFSET ")
@@ -118,5 +107,47 @@ impl MessageRepository {
         .fetch_all(self.messages.pool())
         .await?;
         Ok(flags)
+    }
+
+    pub async fn get_folder_unread_counts(&self, mailbox_id: Uuid) -> AppResult<HashMap<String, i32>> {
+        let rows: Vec<(String, i64)> = sqlx::query_as(
+            r#"
+            SELECT f.slug, COALESCE(COUNT(DISTINCT CASE WHEN t.unread_count > 0 THEN t.id END), 0)
+            FROM folders f
+            LEFT JOIN messages m ON m.folder_id = f.id
+            LEFT JOIN threads t ON t.id = m.thread_id
+            WHERE f.mailbox_id = $1
+            GROUP BY f.slug
+            "#,
+        )
+        .bind(mailbox_id)
+        .fetch_all(self.messages.pool())
+        .await?;
+
+        Ok(rows.into_iter().map(|(k, v)| (k, v as i32)).collect())
+    }
+}
+
+fn apply_thread_filters<'a>(
+    qb: &mut sqlx::QueryBuilder<'a, sqlx::Postgres>,
+    search: Option<&'a str>,
+    filter_mode: Option<&'a str>,
+) {
+    if let Some(q) = search {
+        let pattern = format!("%{q}%");
+        qb.push(" AND (t.subject_normalized ILIKE ")
+            .push_bind(pattern.clone())
+            .push(" OR m.snippet ILIKE ")
+            .push_bind(pattern)
+            .push(")");
+    }
+    match filter_mode {
+        Some("unread") => {
+            qb.push(" AND t.unread_count > 0");
+        }
+        Some("starred") => {
+            qb.push(" AND t.is_starred = TRUE");
+        }
+        _ => {}
     }
 }

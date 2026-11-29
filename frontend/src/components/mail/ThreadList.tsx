@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Star,
   Search,
@@ -23,6 +24,10 @@ import { useMemo, useState } from "react";
 import { ThreadListModel, ThreadListParams } from "@/lib/models/ThreadModel";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PaginationBar } from "@/components/ui/PaginationBar";
+import {
+  bulkUpdateThreadFlagsAction,
+  updateThreadFlagsAction,
+} from "@/lib/actions/thread";
 
 interface ThreadListProps {
   model: ThreadListModel | ThreadListParams;
@@ -77,10 +82,29 @@ export function ThreadList({ model }: ThreadListProps) {
     () => (model instanceof ThreadListModel ? model : new ThreadListModel(model)),
     [model],
   );
+  const router = useRouter();
   const [query, setQuery] = useState(vm.searchQuery);
   const [filterMode, setFilterMode] = useState<"all" | "unread" | "starred">("all");
   const [categoryTab, setCategoryTab] = useState("primary");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  const handleServerSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim());
+    if (filterMode !== "all") params.set("filter", filterMode);
+    const qs = params.toString();
+    router.push(qs ? `/${vm.folderSlug}?${qs}` : `/${vm.folderSlug}`);
+  };
+
+  const handleBulk = async (opts: { markRead?: boolean; moveToFolderSlug?: string }) => {
+    await bulkUpdateThreadFlagsAction({
+      threadIds: selectedIds,
+      markRead: opts.markRead,
+      moveToFolderSlug: opts.moveToFolderSlug,
+    });
+    setSelectedIds([]);
+  };
 
   const isInbox = vm.folderSlug === "inbox";
   const supportsUnreadFilter = vm.folderSlug === "inbox" || vm.folderSlug === "starred";
@@ -141,14 +165,17 @@ export function ThreadList({ model }: ThreadListProps) {
       />
 
       {/* Search & Segmented Filter Control */}
-      <div className="flex w-full flex-wrap items-center justify-between gap-3">
+      <form
+        onSubmit={handleServerSearch}
+        className="flex w-full flex-wrap items-center justify-between gap-3"
+      >
         <div className="flex min-w-[260px] max-w-md flex-1 items-center rounded-xl border border-subtle bg-surface px-3.5 py-2 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
           <Search className="mr-2.5 h-4 w-4 text-secondary" strokeWidth={1.75} />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari subjek, pengirim, atau isi pesan..."
+            placeholder="Cari subjek, pengirim, atau isi pesan (Enter)..."
             className="w-full bg-transparent text-sm text-primary outline-none placeholder:text-secondary"
           />
         </div>
@@ -181,7 +208,7 @@ export function ThreadList({ model }: ThreadListProps) {
             );
           })}
         </div>
-      </div>
+      </form>
 
       {/* Thread Container */}
       <div className="glass-panel w-full overflow-hidden rounded-2xl">
@@ -236,6 +263,7 @@ export function ThreadList({ model }: ThreadListProps) {
                 </span>
                 <button
                   type="button"
+                  onClick={() => handleBulk({ markRead: true })}
                   title="Tandai sudah dibaca"
                   aria-label="Tandai sudah dibaca"
                   className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
@@ -244,6 +272,7 @@ export function ThreadList({ model }: ThreadListProps) {
                 </button>
                 <button
                   type="button"
+                  onClick={() => handleBulk({ moveToFolderSlug: "sent" })}
                   title="Arsipkan"
                   aria-label="Arsipkan"
                   className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"
@@ -252,6 +281,7 @@ export function ThreadList({ model }: ThreadListProps) {
                 </button>
                 <button
                   type="button"
+                  onClick={() => handleBulk({ moveToFolderSlug: "trash" })}
                   title="Pindahkan ke Sampah"
                   aria-label="Pindahkan ke Sampah"
                   className="flex h-8 w-8 items-center justify-center rounded-full text-danger hover:bg-danger-soft active:scale-95"
@@ -300,12 +330,22 @@ export function ThreadList({ model }: ThreadListProps) {
                       <Square className="h-4 w-4" strokeWidth={1.75} />
                     )}
                   </button>
-                  <Star
-                    strokeWidth={1.75}
-                    className={`h-4 w-4 shrink-0 ${
-                      item.isStarred ? "fill-warning text-warning" : "text-secondary opacity-40"
-                    }`}
-                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateThreadFlagsAction({ threadId: item.id, toggleStar: true })
+                    }
+                    title={item.isStarred ? "Hapus bintang" : "Beri bintang"}
+                    aria-label="Toggle bintang"
+                    className="shrink-0 rounded-full p-1 hover:bg-elevated"
+                  >
+                    <Star
+                      strokeWidth={1.75}
+                      className={`h-4 w-4 ${
+                        item.isStarred ? "fill-warning text-warning" : "text-secondary opacity-40"
+                      }`}
+                    />
+                  </button>
                   <Link href={`/thread/${item.id}`} className="flex min-w-0 flex-1 items-center gap-4">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">

@@ -23,6 +23,7 @@ interface GrpcMessageClient extends grpc.Client {
       search_query: string;
       page: number;
       per_page: number;
+      filter_mode: string;
     },
     md: grpc.Metadata,
     cb: (
@@ -75,6 +76,8 @@ export async function fetchFolderThreads(
   folderSlug: string,
   page = 1,
   perPage = 25,
+  searchQuery = "",
+  filterMode = "all",
 ): Promise<{ items: ThreadSummaryData[]; total: number }> {
   const token = await getSessionToken();
   if (!token || !mailboxId) return { items: [], total: 0 };
@@ -89,7 +92,14 @@ export async function fetchFolderThreads(
 
     return await new Promise((resolve) => {
       client.ListThreads(
-        { mailbox_id: mailboxId, folder_slug: folderSlug, search_query: "", page, per_page: perPage },
+        {
+          mailbox_id: mailboxId,
+          folder_slug: folderSlug,
+          search_query: searchQuery,
+          page,
+          per_page: perPage,
+          filter_mode: filterMode === "all" ? "" : filterMode,
+        },
         md,
         (err, res) => {
           if (err || !res) {

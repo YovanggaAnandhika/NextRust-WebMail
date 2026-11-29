@@ -83,16 +83,16 @@ export function RichMailEditor({
   };
 
   const toolbarButtons = [
-    { icon: Bold, title: "Bold", action: () => editor?.chain().focus().toggleBold().run() },
-    { icon: Italic, title: "Italic", action: () => editor?.chain().focus().toggleItalic().run() },
-    { icon: UnderlineIcon, title: "Underline", action: () => editor?.chain().focus().toggleUnderline().run() },
-    { icon: Strikethrough, title: "Strike", action: () => editor?.chain().focus().toggleStrike().run() },
-    { icon: List, title: "Bullet List", action: () => editor?.chain().focus().toggleBulletList().run() },
-    { icon: ListOrdered, title: "Numbered List", action: () => editor?.chain().focus().toggleOrderedList().run() },
-    { icon: Quote, title: "Quote", action: () => editor?.chain().focus().toggleBlockquote().run() },
-    { icon: Code, title: "Code Block", action: () => editor?.chain().focus().toggleCodeBlock().run() },
-    { icon: Undo2, title: "Undo", action: () => editor?.chain().focus().undo().run() },
-    { icon: Redo2, title: "Redo", action: () => editor?.chain().focus().redo().run() },
+    { icon: Bold, key: "bold", title: "Bold", action: () => editor?.chain().focus().toggleBold().run() },
+    { icon: Italic, key: "italic", title: "Italic", action: () => editor?.chain().focus().toggleItalic().run() },
+    { icon: UnderlineIcon, key: "underline", title: "Underline", action: () => editor?.chain().focus().toggleUnderline().run() },
+    { icon: Strikethrough, key: "strike", title: "Strike", action: () => editor?.chain().focus().toggleStrike().run() },
+    { icon: List, key: "bulletList", title: "Bullet List", action: () => editor?.chain().focus().toggleBulletList().run() },
+    { icon: ListOrdered, key: "orderedList", title: "Numbered List", action: () => editor?.chain().focus().toggleOrderedList().run() },
+    { icon: Quote, key: "blockquote", title: "Quote", action: () => editor?.chain().focus().toggleBlockquote().run() },
+    { icon: Code, key: "codeBlock", title: "Code Block", action: () => editor?.chain().focus().toggleCodeBlock().run() },
+    { icon: Undo2, key: "undo", title: "Undo", action: () => editor?.chain().focus().undo().run() },
+    { icon: Redo2, key: "redo", title: "Redo", action: () => editor?.chain().focus().redo().run() },
   ];
 
   return (
@@ -102,13 +102,18 @@ export function RichMailEditor({
           {mode === "visual" &&
             toolbarButtons.map((btn) => {
               const Icon = btn.icon;
+              const active = editor?.isActive(btn.key) ?? false;
               return (
                 <button
                   key={btn.title}
                   type="button"
                   onClick={btn.action}
                   title={btn.title}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-secondary hover:bg-muted hover:text-primary"
+                  className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                    active
+                      ? "bg-accent-soft text-accent"
+                      : "text-secondary hover:bg-muted hover:text-primary"
+                  }`}
                 >
                   <Icon className="h-4 w-4" strokeWidth={1.75} />
                 </button>
@@ -175,11 +180,16 @@ export function RichMailEditor({
       )}
 
       {mode === "preview" && (
-        <div className="min-h-[220px] w-full bg-surface p-4 text-sm text-primary">
+        <div className="min-h-[220px] w-full bg-surface p-2">
           {rawHtml.trim() ? (
-            <div dangerouslySetInnerHTML={{ __html: rawHtml }} />
+            <iframe
+              title="Pratinjau Email HTML"
+              sandbox=""
+              srcDoc={`<!doctype html><html><body style="margin:0;padding:12px;font-family:system-ui,sans-serif;font-size:14px;color:#0f172a;">${rawHtml}</body></html>`}
+              className="min-h-[210px] w-full rounded-lg border-0 bg-white"
+            />
           ) : (
-            <p className="text-xs text-secondary">Belum ada konten untuk dipratinjau.</p>
+            <p className="p-2 text-xs text-secondary">Belum ada konten untuk dipratinjau.</p>
           )}
         </div>
       )}

@@ -11,6 +11,9 @@ mod storage;
 mod workers;
 
 use config::AppConfig;
+use modules::attachments::handler::AttachmentGrpcHandler;
+use modules::attachments::repositories::AttachmentRepository;
+use modules::attachments::services::AttachmentService;
 use modules::auth::handler::AuthGrpcHandler;
 use modules::auth::repositories::AuthRepository;
 use modules::auth::services::AuthService;
@@ -32,6 +35,7 @@ use modules::rbac::permissions::services::PermissionService;
 use modules::rbac::roles::handler::RoleGrpcHandler;
 use modules::rbac::roles::repositories::RoleRepository;
 use modules::rbac::roles::services::RoleService;
+use proto::dkamail::attachments::attachment_service_server::AttachmentServiceServer;
 use proto::dkamail::auth::auth_service_server::AuthServiceServer;
 use proto::dkamail::domains::domain_service_server::DomainServiceServer;
 use proto::dkamail::mailboxes::mailbox_service_server::MailboxServiceServer;
@@ -94,7 +98,15 @@ async fn main() -> anyhow::Result<()> {
         jwt.clone(),
     );
     let queue_handler = QueueGrpcHandler::new(
-        QueueService::new(QueueRepository::new(pool)),
+        QueueService::new(QueueRepository::new(pool.clone())),
+        jwt.clone(),
+    );
+    let attachment_handler = AttachmentGrpcHandler::new(
+        AttachmentService::new(
+            AttachmentRepository::new(pool),
+            config.master_encryption_key.clone(),
+            config.storage_root.clone(),
+        ),
         jwt,
     );
 
@@ -113,6 +125,7 @@ async fn main() -> anyhow::Result<()> {
         .add_service(MailboxServiceServer::new(mailbox_handler))
         .add_service(MessageServiceServer::new(message_handler))
         .add_service(QueueServiceServer::new(queue_handler))
+        .add_service(AttachmentServiceServer::new(attachment_handler))
         .serve_with_shutdown(addr, shutdown_signal())
         .await?;
 

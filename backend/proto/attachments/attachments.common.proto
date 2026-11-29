@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package dkamail.attachments;
+
+message InitAttachmentUploadRequest {
+  string mailbox_id = 1;
+  string filename = 2;
+  string content_type = 3;
+  int64 total_size_bytes = 4;
+  int32 total_chunks = 5;
+}
+
+message InitAttachmentUploadResponse {
+  string session_id = 1;
+}
+
+message UploadAttachmentChunkRequest {
+  string session_id = 1;
+  int32 chunk_index = 2;
+  bytes data = 3;
+  string sha256_checksum = 4;
+}
+
+message UploadAttachmentChunkResponse {
+  string chunk_uuid = 1;
+  bool completed = 2;
+}
+
+message DownloadAttachmentRequest {
+  string attachment_id = 1;
+}
+
+message DownloadAttachmentResponse {
+  string filename = 1;
+  string content_type = 2;
+  bytes data = 3;
+}

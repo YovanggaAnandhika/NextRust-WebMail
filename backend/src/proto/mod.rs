@@ -2,6 +2,9 @@ pub const FILE_DESCRIPTOR_SET: &[u8] =
     tonic::include_file_descriptor_set!("dkamail_descriptor");
 
 pub mod dkamail {
+    pub mod attachments {
+        tonic::include_proto!("dkamail.attachments");
+    }
     pub mod auth {
         tonic::include_proto!("dkamail.auth");
     }

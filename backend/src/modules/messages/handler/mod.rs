@@ -3,6 +3,7 @@ use crate::interceptor::AuthContext;
 use crate::modules::messages::services::{MessageService, SendMailInput};
 use crate::proto::dkamail::messages::message_service_server::MessageService as MessageServiceTrait;
 use crate::proto::dkamail::messages::{
+    BulkUpdateThreadFlagsRequest, GetFolderCountsRequest, GetFolderCountsResponse,
     GetThreadRequest, GetThreadResponse, ListThreadsRequest, ListThreadsResponse, MessageDetail,
     RecipientInfo, SendMailRequest, SendMailResponse, ThreadSummary, UpdateThreadFlagsRequest,
     UpdateThreadFlagsResponse,
@@ -38,12 +39,16 @@ impl MessageServiceTrait for MessageGrpcHandler {
             .map_err(|_| Status::invalid_argument("mailbox_id UUID tidak valid"))?;
         let folder = if req.folder_slug.is_empty() { "inbox" } else { &req.folder_slug };
         let search = (!req.search_query.is_empty()).then_some(req.search_query.as_str());
+        let filter_mode = (!req.filter_mode.is_empty()).then_some(req.filter_mode.as_str());
         let page = PageQuery {
             page: req.page.max(1),
             per_page: if req.per_page == 0 { 25 } else { req.per_page },
         };
 
-        let (threads, total) = self.service.list_threads(mailbox_id, folder, search, page).await?;
+        let (threads, total) = self
+            .service
+            .list_threads(mailbox_id, folder, search, filter_mode, page)
+            .await?;
         Ok(Response::new(ListThreadsResponse {
             items: threads
                 .into_iter()
@@ -159,5 +164,40 @@ impl MessageServiceTrait for MessageGrpcHandler {
             .update_thread_flags(thread_id, req.mark_read, req.toggle_star, folder)
             .await?;
         Ok(Response::new(UpdateThreadFlagsResponse { success: true }))
+    }
+
+    async fn bulk_update_thread_flags(
+        &self,
+        request: Request<BulkUpdateThreadFlagsRequest>,
+    ) -> Result<Response<UpdateThreadFlagsResponse>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("mailbox.messages:read")?;
+
+        let req = request.into_inner();
+        let ids: Vec<Uuid> = req
+            .thread_ids
+            .iter()
+            .filter_map(|s| Uuid::parse_str(s).ok())
+            .collect();
+        let folder = (!req.move_to_folder_slug.is_empty()).then_some(req.move_to_folder_slug.as_str());
+
+        self.service
+            .bulk_update_thread_flags(&ids, req.mark_read, req.toggle_star, folder)
+            .await?;
+        Ok(Response::new(UpdateThreadFlagsResponse { success: true }))
+    }
+
+    async fn get_folder_counts(
+        &self,
+        request: Request<GetFolderCountsRequest>,
+    ) -> Result<Response<GetFolderCountsResponse>, Status> {
+        let ctx = AuthContext::from_request(&request, &self.jwt_secret)?;
+        ctx.require_permission("mailbox.messages:read")?;
+
+        let req = request.into_inner();
+        let mailbox_id = Uuid::parse_str(&req.mailbox_id)
+            .map_err(|_| Status::invalid_argument("mailbox_id UUID tidak valid"))?;
+        let unread_counts = self.service.get_folder_counts(mailbox_id).await?;
+        Ok(Response::new(GetFolderCountsResponse { unread_counts }))
     }
 }

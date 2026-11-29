@@ -18,6 +18,16 @@ interface GrpcFlagsClient extends grpc.Client {
     md: grpc.Metadata,
     cb: (err: grpc.ServiceError | null, res?: { success: boolean }) => void,
   ): void;
+  BulkUpdateThreadFlags(
+    req: {
+      thread_ids: string[];
+      mark_read: boolean;
+      toggle_star: boolean;
+      move_to_folder_slug: string;
+    },
+    md: grpc.Metadata,
+    cb: (err: grpc.ServiceError | null, res?: { success: boolean }) => void,
+  ): void;
 }
 
 export async function updateThreadFlagsAction(params: {
@@ -53,4 +63,39 @@ export async function updateThreadFlagsAction(params: {
     redirect("/inbox");
   }
   revalidatePath(`/thread/${params.threadId}`);
+}
+
+export async function bulkUpdateThreadFlagsAction(params: {
+  threadIds: string[];
+  markRead?: boolean;
+  toggleStar?: boolean;
+  moveToFolderSlug?: string;
+}): Promise<void> {
+  const token = await getSessionToken();
+  if (!token || params.threadIds.length === 0) return;
+
+  const client = getDkamailServiceClient<GrpcFlagsClient>(
+    "messages/messages.proto",
+    "messages",
+    "MessageService",
+  );
+  const md = createAuthMetadata(token);
+
+  await new Promise<void>((resolve) => {
+    client.BulkUpdateThreadFlags(
+      {
+        thread_ids: params.threadIds,
+        mark_read: params.markRead ?? false,
+        toggle_star: params.toggleStar ?? false,
+        move_to_folder_slug: params.moveToFolderSlug ?? "",
+      },
+      md,
+      () => resolve(),
+    );
+  });
+
+  revalidatePath("/inbox");
+  revalidatePath("/starred");
+  revalidatePath("/sent");
+  revalidatePath("/trash");
 }
