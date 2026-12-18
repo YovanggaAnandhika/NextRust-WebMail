@@ -14,7 +14,8 @@ export function loadProtoPackage(relativeProtoPath: string): grpc.GrpcObject {
     return cached;
   }
 
-  const fullPath = path.join(PROTO_ROOT, relativeProtoPath);
+  // Proto files are provided separately by the runtime image.
+  const fullPath = path.join(/*turbopackIgnore: true*/ PROTO_ROOT, relativeProtoPath);
   const packageDefinition = protoLoader.loadSync(fullPath, {
     keepCase: true,
     longs: String,
