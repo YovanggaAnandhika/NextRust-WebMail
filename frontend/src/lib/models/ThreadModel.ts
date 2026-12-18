@@ -17,6 +17,7 @@ export interface ThreadListParams {
   page?: number;
   perPage?: number;
   searchQuery?: string;
+  routePath?: string;
 }
 
 export class ThreadListModel {
@@ -27,6 +28,7 @@ export class ThreadListModel {
   readonly page: number;
   readonly perPage: number;
   searchQuery: string;
+  readonly routePath?: string;
 
   constructor(params: ThreadListParams) {
     this.folderSlug = params.folderSlug;
@@ -36,6 +38,7 @@ export class ThreadListModel {
     this.page = params.page ?? 1;
     this.perPage = params.perPage ?? 25;
     this.searchQuery = params.searchQuery ?? "";
+    this.routePath = params.routePath;
   }
 
   get folderTitle(): string {

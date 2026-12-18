@@ -38,6 +38,6 @@ export async function saveCertificateAction(params: {
     );
   });
   if (err) return { error: err.details || err.message };
-  revalidatePath("/apps/certificates");
+  revalidatePath("/admin/mail/certificates");
   return {};
 }

@@ -27,7 +27,15 @@ DKAMAIL/
 ├── docs/                   # Dokumentasi teknis & ERD
 ├── backend/                # Rust (tonic gRPC, sqlx ORM by code, SMTP/IMAP engine)
 └── frontend/               # Next.js App Router + Bun + @grpc/grpc-js + OOP Class Models
+    └── src/app/
+        ├── (auth)/         # Autentikasi
+        ├── (mail)/mail/    # Webmail: folders, threads, compose, contacts, labels, settings
+        ├── (administration)/admin/
+        │                   # Konsol admin: operations dan mail
+        └── api/            # Thin BFF untuk streaming dan attachment
 ```
+
+Route webmail memakai prefix `/mail/...`, sedangkan konsol admin memakai `/admin/...`. Struktur direktori dan URL dibagi berdasarkan domain agar route, navigasi, redirect, serta cache revalidation tetap konsisten.
 
 ## Quick Start (Development)
 

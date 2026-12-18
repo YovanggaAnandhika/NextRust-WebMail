@@ -14,28 +14,28 @@ const ADMIN_GROUPS: ShellNavGroup[] = [
         key: "dashboard",
         label: "Dashboard Server",
         desc: "Port SMTP/IMAP & metrik",
-        href: "/apps/dashboard",
+        href: "/admin/operations/dashboard",
         icon: <Server className="h-4 w-4" strokeWidth={1.75} />,
       },
       {
         key: "domains",
         label: "Domain & DNS",
         desc: "MX, SPF, DKIM, DMARC",
-        href: "/apps/domains",
+        href: "/admin/mail/domains",
         icon: <Globe className="h-4 w-4" strokeWidth={1.75} />,
       },
       {
         key: "queue",
         label: "Antrean SMTP",
         desc: "Log relay & status MX",
-        href: "/apps/queue",
+        href: "/admin/operations/queue",
         icon: <Activity className="h-4 w-4" strokeWidth={1.75} />,
       },
       {
         key: "certificates",
         label: "Sertifikat TLS",
         desc: "SMTPS 465 & IMAPS 993",
-        href: "/apps/certificates",
+        href: "/admin/mail/certificates",
         icon: <Lock className="h-4 w-4" strokeWidth={1.75} />,
       },
     ],
@@ -47,21 +47,21 @@ const ADMIN_GROUPS: ShellNavGroup[] = [
         key: "mailboxes",
         label: "Mailbox & Kuota",
         desc: "Alamat email & alias",
-        href: "/apps/mailboxes",
+        href: "/admin/mail/mailboxes",
         icon: <Users className="h-4 w-4" strokeWidth={1.75} />,
       },
       {
         key: "access",
         label: "Peran & Izin",
         desc: "RBAC wildcard policy",
-        href: "/apps/access",
+        href: "/admin/operations/access",
         icon: <Key className="h-4 w-4" strokeWidth={1.75} />,
       },
       {
         key: "audit-logs",
         label: "Audit Log",
         desc: "Jejak aktivitas sistem",
-        href: "/apps/audit-logs",
+        href: "/admin/operations/audit-logs",
         icon: <FileClock className="h-4 w-4" strokeWidth={1.75} />,
       },
     ],
@@ -74,7 +74,7 @@ export function AdminShell({ activeMenu, children }: AdminShellProps) {
       mode="admin"
       brandTitle="DKAMAIL Admin"
       brandSubtitle="Mail Server Console"
-      brandHref="/apps/domains"
+      brandHref="/admin/mail/domains"
       brandIcon={<Shield className="h-4 w-4" strokeWidth={1.75} />}
       activeKey={activeMenu}
       groups={ADMIN_GROUPS}

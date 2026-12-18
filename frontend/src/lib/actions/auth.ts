@@ -50,7 +50,7 @@ export async function loginAction(formData: FormData): Promise<{ error?: string 
     return { error: message };
   }
 
-  redirect("/inbox");
+  redirect("/mail/folders/inbox");
 }
 
 export async function logoutAction(): Promise<void> {

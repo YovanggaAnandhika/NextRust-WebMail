@@ -17,12 +17,12 @@ export default async function ComposePage({
         <PageHeader
           model={{
             breadcrumbs: [
-              { label: "Webmail", href: "/inbox" },
+              { label: "Webmail", href: "/mail/folders/inbox" },
               { label: "Tulis Email" },
             ],
             title: "Tulis Email Baru",
             description: "Kirim pesan terenkripsi dengan tanda tangan DKIM otomatis.",
-            backHref: "/inbox",
+            backHref: "/mail/folders/inbox",
           }}
         />
         <div className="p-6">

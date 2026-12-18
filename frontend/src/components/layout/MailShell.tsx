@@ -33,35 +33,35 @@ const MAIL_GROUPS: ShellNavGroup[] = [
         key: "inbox",
         label: "Kotak Masuk",
         desc: "Pesan masuk utama",
-        href: "/inbox",
+        href: "/mail/folders/inbox",
         icon: <Inbox className="h-4 w-4" strokeWidth={1.75} />,
       },
       {
         key: "starred",
         label: "Berbintang",
         desc: "Ditandai penting",
-        href: "/starred",
+        href: "/mail/folders/starred",
         icon: <Star className="h-4 w-4" strokeWidth={1.75} />,
       },
       {
         key: "outbox",
         label: "Kotak Keluar",
         desc: "Antrean pengiriman",
-        href: "/outbox",
+        href: "/mail/folders/outbox",
         icon: <Clock className="h-4 w-4" strokeWidth={1.75} />,
       },
       {
         key: "sent",
         label: "Terkirim",
         desc: "Riwayat email keluar",
-        href: "/sent",
+        href: "/mail/folders/sent",
         icon: <Send className="h-4 w-4" strokeWidth={1.75} />,
       },
       {
         key: "drafts",
         label: "Draf",
         desc: "Konsep tersimpan",
-        href: "/drafts",
+        href: "/mail/folders/drafts",
         icon: <FileText className="h-4 w-4" strokeWidth={1.75} />,
       },
     ],
@@ -73,28 +73,28 @@ const MAIL_GROUPS: ShellNavGroup[] = [
         key: "all",
         label: "Semua Email",
         desc: "Semua pesan & arsip",
-        href: "/all",
+        href: "/mail/folders/all",
         icon: <Archive className="h-4 w-4" strokeWidth={1.75} />,
       },
       {
         key: "spam",
         label: "Spam",
         desc: "Pesan mencurigakan",
-        href: "/spam",
+        href: "/mail/folders/spam",
         icon: <AlertOctagon className="h-4 w-4" strokeWidth={1.75} />,
       },
       {
         key: "trash",
         label: "Sampah",
         desc: "Hapus otomatis 30h",
-        href: "/trash",
+        href: "/mail/folders/trash",
         icon: <Trash2 className="h-4 w-4" strokeWidth={1.75} />,
       },
       {
         key: "contacts",
         label: "Kontak",
         desc: "Buku alamat & grup",
-        href: "/contacts",
+        href: "/mail/contacts",
         icon: <Users className="h-4 w-4" strokeWidth={1.75} />,
       },
     ],
@@ -116,7 +116,7 @@ export async function MailShell({ activeFolder, children }: MailShellProps) {
               key: `label:${lbl.slug}`,
               label: lbl.name,
               desc: "Label kustom",
-              href: `/label/${lbl.slug}`,
+              href: `/mail/labels/${lbl.slug}`,
               icon: <Tag className="h-4 w-4" strokeWidth={1.75} />,
             })),
           },
@@ -128,14 +128,14 @@ export async function MailShell({ activeFolder, children }: MailShellProps) {
       mode="mail"
       brandTitle="DKAMAIL"
       brandSubtitle="Webmail"
-      brandHref="/inbox"
+      brandHref="/mail/folders/inbox"
       brandIcon={<Mail className="h-4 w-4" strokeWidth={1.75} />}
       activeKey={activeFolder}
       groups={groups}
       navbarSearch
       navbarExtra={
         <Link
-          href="/inbox"
+          href="/mail/folders/inbox"
           title="Notifikasi"
           aria-label="Notifikasi"
           className="flex h-9 w-9 items-center justify-center rounded-full border border-subtle bg-elevated text-secondary hover:bg-muted hover:text-primary"
@@ -145,7 +145,7 @@ export async function MailShell({ activeFolder, children }: MailShellProps) {
       }
       cta={{
         label: "Tulis Email Baru",
-        href: "/compose",
+        href: "/mail/compose",
         icon: <PenSquare className="h-4 w-4" strokeWidth={1.75} />,
       }}
       footer={

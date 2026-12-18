@@ -60,7 +60,7 @@ export function ComposeEditor({ model }: ComposeEditorProps) {
       setError(res.error ?? "Gagal mengirim email");
       return;
     }
-    router.push("/sent");
+    router.push("/mail/folders/sent");
   };
 
   return (

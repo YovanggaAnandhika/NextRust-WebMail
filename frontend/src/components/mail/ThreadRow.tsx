@@ -46,7 +46,7 @@ export function ThreadRow({ item, checked, onToggle }: ThreadRowProps) {
         />
       </button>
 
-      <Link href={`/thread/${item.id}`} className="flex min-w-0 flex-1 items-center gap-4">
+      <Link href={`/mail/threads/${item.id}`} className="flex min-w-0 flex-1 items-center gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="truncate text-sm text-primary">

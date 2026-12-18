@@ -70,7 +70,7 @@ export function NavbarUserMenu({
 
           <div className="p-1.5">
             <Link
-              href="/settings/app-passwords"
+              href="/mail/settings/app-passwords"
               onClick={() => setOpen(false)}
               className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-primary transition hover:bg-elevated"
             >
@@ -82,7 +82,7 @@ export function NavbarUserMenu({
             </Link>
 
             <Link
-              href="/settings/general"
+              href="/mail/settings/general"
               onClick={() => setOpen(false)}
               className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-primary transition hover:bg-elevated"
             >
@@ -95,7 +95,7 @@ export function NavbarUserMenu({
 
             {mode === "mail" ? (
               <Link
-                href="/apps/domains"
+                href="/admin/mail/domains"
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-primary transition hover:bg-elevated"
               >
@@ -107,7 +107,7 @@ export function NavbarUserMenu({
               </Link>
             ) : (
               <Link
-                href="/inbox"
+                href="/mail/folders/inbox"
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-primary transition hover:bg-elevated"
               >

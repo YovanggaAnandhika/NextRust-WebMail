@@ -68,6 +68,7 @@ Frontend menggunakan **Next.js terbaru (App Router)** dengan **Bun** dan berkomu
 2. **Full-Width & Deep Nested Routes**: Layout Webmail dan Admin Console wajib `w-full`. Halaman list terpisah dari `/create`, dan halaman detail memakai nested routes + route-based tabs.
 3. **Modern Autocomplete**: Dilarang memakai native `<select>`; wajib memakai `<AutocompleteSelect model={AutocompleteSelectModel} />`.
 4. **Thin BFF Streaming**: `app/api/**/route.ts` menjembatani SSE notifikasi inbox, chunked attachment upload/download, serta endpoint `/.well-known/autoconfig` & `autodiscover`.
+5. **Domain Route Structure**: Route webmail berada di `app/(mail)/mail/` dan dikelompokkan ke `folders/`, `threads/`, `compose/`, `contacts/`, `labels/`, serta `settings/`. Route admin berada di `app/(administration)/admin/` dan dikelompokkan ke `operations/` serta `mail/`. URL publik mengikuti segmen tersebut (`/mail/...`, `/admin/...`); setiap perubahan wajib menyinkronkan link, redirect, dan `revalidatePath`.
 
 ---
 

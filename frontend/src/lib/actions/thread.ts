@@ -64,9 +64,9 @@ export async function updateThreadFlagsAction(params: {
   });
 
   if (params.moveToFolderSlug) {
-    redirect("/inbox");
+    redirect("/mail/folders/inbox");
   }
-  revalidatePath(`/thread/${params.threadId}`);
+  revalidatePath(`/mail/threads/${params.threadId}`);
 }
 
 export async function bulkUpdateThreadFlagsAction(params: {
@@ -100,10 +100,10 @@ export async function bulkUpdateThreadFlagsAction(params: {
     );
   });
 
-  revalidatePath("/inbox");
-  revalidatePath("/all");
-  revalidatePath("/starred");
-  revalidatePath("/sent");
-  revalidatePath("/spam");
-  revalidatePath("/trash");
+  revalidatePath("/mail/folders/inbox");
+  revalidatePath("/mail/folders/all");
+  revalidatePath("/mail/folders/starred");
+  revalidatePath("/mail/folders/sent");
+  revalidatePath("/mail/folders/spam");
+  revalidatePath("/mail/folders/trash");
 }

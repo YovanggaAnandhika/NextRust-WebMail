@@ -25,14 +25,14 @@ export function DnsVerificationPanel({ model }: DnsVerificationPanelProps) {
       <PageHeader
         model={{
           breadcrumbs: [
-            { label: "Admin Console", href: "/apps/domains" },
-            { label: "Domain & DNS", href: "/apps/domains" },
+            { label: "Admin Console", href: "/admin/mail/domains" },
+            { label: "Domain & DNS", href: "/admin/mail/domains" },
             { label: domain.name },
           ],
           title: domain.name,
           description:
             "Salin record DNS di bawah ke penyedia DNS domain Anda (pastikan Proxy OFF / DNS Only untuk mail host).",
-          backHref: "/apps/domains",
+          backHref: "/admin/mail/domains",
         }}
         actions={
           <form action={verifyDomainDnsAction.bind(null, domain.id)}>

@@ -54,16 +54,16 @@ export function DomainTable({ model }: DomainTableProps) {
       <PageHeader
         model={{
           breadcrumbs: [
-            { label: "Admin Console", href: "/apps/domains" },
+            { label: "Admin Console", href: "/admin/mail/domains" },
             { label: "Domain & DNS" },
           ],
           title: "Domain & DNS",
           description: "Kelola domain mail server, record MX/SPF/DKIM/DMARC, dan verifikasi DNS.",
-          backHref: "/inbox",
+          backHref: "/mail/folders/inbox",
         }}
         actions={
           <Link
-            href="/apps/domains/create"
+            href="/admin/mail/domains/create"
             className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition hover:opacity-90"
           >
             <Plus className="h-4 w-4" />
@@ -107,7 +107,7 @@ export function DomainTable({ model }: DomainTableProps) {
                 <tr
                   key={d.id}
                   onClick={() => {
-                    if (editingId !== d.id) router.push(`/apps/domains/${d.id}`);
+                    if (editingId !== d.id) router.push(`/admin/mail/domains/${d.id}`);
                   }}
                   className="cursor-pointer transition hover:bg-elevated"
                 >
@@ -198,7 +198,7 @@ export function DomainTable({ model }: DomainTableProps) {
             page: vm.page,
             perPage: vm.perPage,
             total: vm.total,
-            basePath: "/apps/domains",
+            basePath: "/admin/mail/domains",
           }}
         />
       </div>

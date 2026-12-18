@@ -19,12 +19,12 @@ export default async function QueueMonitorPage({
         <PageHeader
           model={{
             breadcrumbs: [
-              { label: "Admin Console", href: "/apps/domains" },
+              { label: "Admin Console", href: "/admin/mail/domains" },
               { label: "Antrean SMTP Outbound" },
             ],
             title: "Antrean SMTP Outbound",
             description: `Pantau status pengiriman email ke server MX tujuan (${data.total} job).`,
-            backHref: "/apps/domains",
+            backHref: "/admin/mail/domains",
           }}
         />
 
@@ -73,7 +73,7 @@ export default async function QueueMonitorPage({
               page,
               perPage,
               total: data.total,
-              basePath: "/apps/queue",
+              basePath: "/admin/operations/queue",
             }}
           />
         </div>

@@ -15,13 +15,13 @@ export default function AdminAccessPage() {
         <PageHeader
           model={{
             breadcrumbs: [
-              { label: "Admin Console", href: "/apps/domains" },
+              { label: "Admin Console", href: "/admin/mail/domains" },
               { label: "Peran & Izin" },
             ],
             title: "Peran & Izin (RBAC Wildcard)",
             description:
               "Evaluasi hak akses bertingkat berbasis pola wildcard (*, sys.*, domain.*, mailbox.*).",
-            backHref: "/apps/domains",
+            backHref: "/admin/mail/domains",
           }}
         />
 

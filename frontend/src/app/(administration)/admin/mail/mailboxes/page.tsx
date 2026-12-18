@@ -9,12 +9,12 @@ export default function AdminMailboxesPage() {
         <PageHeader
           model={{
             breadcrumbs: [
-              { label: "Admin Console", href: "/apps/domains" },
+              { label: "Admin Console", href: "/admin/mail/domains" },
               { label: "Mailbox & Kuota" },
             ],
             title: "Mailbox & Kuota Pengguna",
             description: "Kelola alamat email (user@domain), batas penyimpanan, alias, dan forwarding.",
-            backHref: "/apps/domains",
+            backHref: "/admin/mail/domains",
           }}
         />
 

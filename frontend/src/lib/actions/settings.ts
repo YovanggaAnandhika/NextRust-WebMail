@@ -95,7 +95,7 @@ export async function saveSignatureAction(params: {
     );
   });
   if (err) return { error: err.details || err.message };
-  revalidatePath("/settings/general");
+  revalidatePath("/mail/settings/general");
   return {};
 }
 
@@ -114,7 +114,7 @@ export async function deleteSignatureAction(mailboxId: string, signatureId: stri
       () => resolve(),
     );
   });
-  revalidatePath("/settings/general");
+  revalidatePath("/mail/settings/general");
 }
 
 export async function deleteAppPasswordAction(mailboxId: string, id: string): Promise<void> {
@@ -132,7 +132,7 @@ export async function deleteAppPasswordAction(mailboxId: string, id: string): Pr
       () => resolve(),
     );
   });
-  revalidatePath("/settings/app-passwords");
+  revalidatePath("/mail/settings/app-passwords");
 }
 
 export async function createFolderAction(
@@ -155,8 +155,8 @@ export async function createFolderAction(
     );
   });
   if (err) return { error: err.details || err.message };
-  revalidatePath("/settings/labels");
-  revalidatePath("/inbox");
+  revalidatePath("/mail/settings/labels");
+  revalidatePath("/mail/folders/inbox");
   return {};
 }
 
@@ -175,8 +175,8 @@ export async function deleteFolderAction(mailboxId: string, folderId: string): P
       () => resolve(),
     );
   });
-  revalidatePath("/settings/labels");
-  revalidatePath("/inbox");
+  revalidatePath("/mail/settings/labels");
+  revalidatePath("/mail/folders/inbox");
 }
 
 export async function createFilterRuleAction(params: {
@@ -211,7 +211,7 @@ export async function createFilterRuleAction(params: {
     );
   });
   if (err) return { error: err.details || err.message };
-  revalidatePath("/settings/filters");
+  revalidatePath("/mail/settings/filters");
   return {};
 }
 
@@ -230,5 +230,5 @@ export async function deleteFilterRuleAction(mailboxId: string, ruleId: string):
       () => resolve(),
     );
   });
-  revalidatePath("/settings/filters");
+  revalidatePath("/mail/settings/filters");
 }

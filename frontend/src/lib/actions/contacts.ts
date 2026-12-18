@@ -45,5 +45,5 @@ export async function createContactAction(formData: FormData): Promise<{ error?:
     return { error: err instanceof Error ? err.message : "Gagal menyimpan kontak" };
   }
 
-  redirect("/contacts");
+  redirect("/mail/contacts");
 }

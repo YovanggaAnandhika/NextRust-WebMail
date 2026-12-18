@@ -9,31 +9,31 @@ const TABS = [
   {
     key: "general" as const,
     label: "Umum & Tanda Tangan",
-    href: "/settings/general",
+    href: "/mail/settings/general",
     icon: SlidersHorizontal,
   },
   {
     key: "labels" as const,
     label: "Label & Folder",
-    href: "/settings/labels",
+    href: "/mail/settings/labels",
     icon: Tag,
   },
   {
     key: "filters" as const,
     label: "Filter Otomatis",
-    href: "/settings/filters",
+    href: "/mail/settings/filters",
     icon: Filter,
   },
   {
     key: "app-passwords" as const,
     label: "App Passwords",
-    href: "/settings/app-passwords",
+    href: "/mail/settings/app-passwords",
     icon: KeyRound,
   },
   {
     key: "imap-pop" as const,
     label: "IMAP & SMTP",
-    href: "/settings/imap-pop",
+    href: "/mail/settings/imap-pop",
     icon: Server,
   },
 ];

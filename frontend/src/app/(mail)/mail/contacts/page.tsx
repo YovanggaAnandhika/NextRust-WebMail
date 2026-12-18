@@ -21,16 +21,16 @@ export default async function ContactsPage({
         <PageHeader
           model={{
             breadcrumbs: [
-              { label: "Webmail", href: "/inbox" },
+              { label: "Webmail", href: "/mail/folders/inbox" },
               { label: "Kontak" },
             ],
             title: "Kontak & Buku Alamat",
             description: `${data.total} kontak tersimpan`,
-            backHref: "/inbox",
+            backHref: "/mail/folders/inbox",
           }}
           actions={
             <Link
-              href="/contacts/create"
+              href="/mail/contacts/create"
               className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground shadow-sm transition hover:opacity-90"
             >
               <Plus className="h-4 w-4" strokeWidth={1.75} />
@@ -82,7 +82,7 @@ export default async function ContactsPage({
               page,
               perPage,
               total: data.total,
-              basePath: "/contacts",
+              basePath: "/mail/contacts",
             }}
           />
         </div>

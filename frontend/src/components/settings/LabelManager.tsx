@@ -70,7 +70,7 @@ export function LabelManager({ mailboxId, initialFolders }: LabelManagerProps) {
                 <Tag className="h-4 w-4 text-secondary" strokeWidth={1.75} />
                 <div>
                   <p className="text-sm font-medium text-primary">{folder.name}</p>
-                  <p className="text-xs text-secondary">/label/{folder.slug}</p>
+                  <p className="text-xs text-secondary">/mail/labels/{folder.slug}</p>
                 </div>
               </div>
               <button

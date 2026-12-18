@@ -77,7 +77,7 @@ export async function createDomainAction(formData: FormData): Promise<{ error?: 
     return { error: err instanceof Error ? err.message : "Gagal menambah domain" };
   }
 
-  redirect(`/apps/domains/${createdId}`);
+  redirect(`/admin/mail/domains/${createdId}`);
 }
 
 export async function verifyDomainDnsAction(domainId: string): Promise<void> {
@@ -95,7 +95,7 @@ export async function verifyDomainDnsAction(domainId: string): Promise<void> {
     client.VerifyDomainDns({ domain_id: domainId }, md, () => resolve());
   });
 
-  redirect(`/apps/domains/${domainId}`);
+  redirect(`/admin/mail/domains/${domainId}`);
 }
 
 export async function updateDomainAction(params: {
@@ -125,8 +125,8 @@ export async function updateDomainAction(params: {
     );
   });
   if (err) return { error: err.details || err.message };
-  revalidatePath("/apps/domains");
-  revalidatePath(`/apps/domains/${params.domainId}`);
+  revalidatePath("/admin/mail/domains");
+  revalidatePath(`/admin/mail/domains/${params.domainId}`);
   return {};
 }
 
@@ -142,5 +142,5 @@ export async function deleteDomainAction(domainId: string): Promise<void> {
   await new Promise<void>((resolve) => {
     client.DeleteDomain({ domain_id: domainId }, createAuthMetadata(token), () => resolve());
   });
-  revalidatePath("/apps/domains");
+  revalidatePath("/admin/mail/domains");
 }

@@ -25,13 +25,13 @@ export default function CreateContactPage() {
         <PageHeader
           model={{
             breadcrumbs: [
-              { label: "Webmail", href: "/inbox" },
-              { label: "Kontak", href: "/contacts" },
+              { label: "Webmail", href: "/mail/folders/inbox" },
+              { label: "Kontak", href: "/mail/contacts" },
               { label: "Tambah Kontak" },
             ],
             title: "Tambah Kontak Baru",
             description: "Simpan alamat email ke buku alamat pribadi Anda.",
-            backHref: "/contacts",
+            backHref: "/mail/contacts",
           }}
         />
 

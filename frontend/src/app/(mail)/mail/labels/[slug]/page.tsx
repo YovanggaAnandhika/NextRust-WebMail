@@ -26,6 +26,7 @@ export default async function LabelFolderPage({
       <ThreadList
         model={{
           folderSlug: slug,
+          routePath: `/mail/labels/${slug}`,
           mailboxId: mailbox?.id ?? "",
           items: data.items,
           total: data.total,

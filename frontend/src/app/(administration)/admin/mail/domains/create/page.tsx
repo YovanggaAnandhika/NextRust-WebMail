@@ -25,14 +25,14 @@ export default function CreateDomainPage() {
         <PageHeader
           model={{
             breadcrumbs: [
-              { label: "Admin Console", href: "/apps/domains" },
-              { label: "Domain & DNS", href: "/apps/domains" },
+              { label: "Admin Console", href: "/admin/mail/domains" },
+              { label: "Domain & DNS", href: "/admin/mail/domains" },
               { label: "Tambah Domain" },
             ],
             title: "Tambah Domain Mail Server",
             description:
               "Sistem otomatis membuat kunci DKIM RSA-2048 dan record DNS standar (A, MX, SPF, DKIM, DMARC).",
-            backHref: "/apps/domains",
+            backHref: "/admin/mail/domains",
           }}
         />
 

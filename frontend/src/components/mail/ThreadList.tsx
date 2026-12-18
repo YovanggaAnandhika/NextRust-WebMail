@@ -42,9 +42,9 @@ export function ThreadList({ model }: ThreadListProps) {
         page: vm.page,
         perPage: vm.perPage,
         total: vm.total,
-        basePath: `/${vm.folderSlug}`,
+        basePath: vm.routePath ?? `/mail/folders/${vm.folderSlug}`,
       }),
-    [vm.page, vm.perPage, vm.total, vm.folderSlug],
+    [vm.page, vm.perPage, vm.total, vm.folderSlug, vm.routePath],
   );
 
   const [filterMode, setFilterMode] = useState<"all" | "unread" | "starred">("all");
@@ -111,7 +111,7 @@ export function ThreadList({ model }: ThreadListProps) {
           </button>
 
           <Link
-            href={`/${vm.folderSlug}`}
+            href={vm.routePath ?? `/mail/folders/${vm.folderSlug}`}
             title="Muat ulang"
             aria-label="Muat ulang"
             className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary active:scale-95"

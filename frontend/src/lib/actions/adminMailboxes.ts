@@ -56,5 +56,5 @@ export async function createAdminMailboxAction(formData: FormData): Promise<{ er
     return { error: err instanceof Error ? err.message : "Gagal membuat mailbox" };
   }
 
-  redirect("/apps/mailboxes");
+  redirect("/admin/mail/mailboxes");
 }
