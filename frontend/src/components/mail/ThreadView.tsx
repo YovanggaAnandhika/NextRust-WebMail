@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -22,6 +23,7 @@ interface ThreadViewProps {
 
 export function ThreadView({ model, mailboxId }: ThreadViewProps) {
   const router = useRouter();
+  const [replyMode, setReplyMode] = useState<"reply" | "forward" | null>(null);
 
   return (
     <div className="glass-panel flex w-full flex-1 flex-col rounded-none border-x-0 border-t-0 shadow-none">
@@ -122,7 +124,12 @@ export function ThreadView({ model, mailboxId }: ThreadViewProps) {
         ))}
       </div>
 
-      <ThreadReplyComposer model={model} mailboxId={mailboxId} />
+      <ThreadReplyComposer
+        model={model}
+        mailboxId={mailboxId}
+        replyMode={replyMode}
+        onReplyModeChange={setReplyMode}
+      />
     </div>
   );
 }

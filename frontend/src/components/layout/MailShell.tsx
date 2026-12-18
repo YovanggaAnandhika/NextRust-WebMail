@@ -15,7 +15,8 @@ import {
   Tag,
   Archive,
 } from "lucide-react";
-import { AppShellFrame, ShellNavGroup } from "@/components/layout/AppShellFrame";
+import { AppShellFrame } from "@/components/layout/AppShellFrame";
+import type { ShellNavGroup } from "@/components/layout/ShellSidebar";
 import { RealtimeInboxListener } from "@/components/mail/RealtimeInboxListener";
 import { fetchActiveMailbox } from "@/lib/queries/mail";
 import { fetchFolders } from "@/lib/queries/settings";

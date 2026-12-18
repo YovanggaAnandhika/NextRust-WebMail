@@ -9,10 +9,16 @@ import type { ThreadDetailData } from "@/lib/queries/thread";
 interface ThreadReplyComposerProps {
   model: ThreadDetailData;
   mailboxId: string;
+  replyMode: "reply" | "forward" | null;
+  onReplyModeChange: (mode: "reply" | "forward" | null) => void;
 }
 
-export function ThreadReplyComposer({ model, mailboxId }: ThreadReplyComposerProps) {
-  const [replyMode, setReplyMode] = useState<"reply" | "forward" | null>(null);
+export function ThreadReplyComposer({
+  model,
+  mailboxId,
+  replyMode,
+  onReplyModeChange,
+}: ThreadReplyComposerProps) {
   const [replyBodyHtml, setReplyBodyHtml] = useState("");
   const [replyBodyText, setReplyBodyText] = useState("");
   const [forwardTo, setForwardTo] = useState("");
@@ -42,7 +48,7 @@ export function ThreadReplyComposer({ model, mailboxId }: ThreadReplyComposerPro
     setSending(false);
     setReplyBodyHtml("");
     setReplyBodyText("");
-    setReplyMode(null);
+    onReplyModeChange(null);
   };
 
   return (
@@ -51,7 +57,7 @@ export function ThreadReplyComposer({ model, mailboxId }: ThreadReplyComposerPro
         <div className="flex flex-nowrap items-center gap-2 overflow-x-auto whitespace-nowrap">
           <button
             type="button"
-            onClick={() => setReplyMode("reply")}
+            onClick={() => onReplyModeChange("reply")}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-subtle bg-elevated px-3.5 py-2 text-xs font-semibold text-primary hover:bg-muted active:scale-95 sm:gap-2 sm:px-5"
           >
             <Reply className="h-4 w-4" strokeWidth={1.75} />
@@ -59,7 +65,7 @@ export function ThreadReplyComposer({ model, mailboxId }: ThreadReplyComposerPro
           </button>
           <button
             type="button"
-            onClick={() => setReplyMode("reply")}
+            onClick={() => onReplyModeChange("reply")}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-subtle bg-elevated px-3.5 py-2 text-xs font-semibold text-primary hover:bg-muted active:scale-95 sm:gap-2 sm:px-5"
           >
             <ReplyAll className="h-4 w-4" strokeWidth={1.75} />
@@ -67,7 +73,7 @@ export function ThreadReplyComposer({ model, mailboxId }: ThreadReplyComposerPro
           </button>
           <button
             type="button"
-            onClick={() => setReplyMode("forward")}
+            onClick={() => onReplyModeChange("forward")}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-subtle bg-elevated px-3.5 py-2 text-xs font-semibold text-primary hover:bg-muted active:scale-95 sm:gap-2 sm:px-5"
           >
             <Forward className="h-4 w-4" strokeWidth={1.75} />
@@ -85,7 +91,7 @@ export function ThreadReplyComposer({ model, mailboxId }: ThreadReplyComposerPro
             </span>
             <button
               type="button"
-              onClick={() => setReplyMode(null)}
+              onClick={() => onReplyModeChange(null)}
               title="Buang draf balasan"
               className="flex h-7 w-7 items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-primary"
             >
@@ -122,7 +128,7 @@ export function ThreadReplyComposer({ model, mailboxId }: ThreadReplyComposerPro
             </button>
             <button
               type="button"
-              onClick={() => setReplyMode(null)}
+              onClick={() => onReplyModeChange(null)}
               title="Hapus draf"
               className="flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-danger-soft hover:text-danger"
             >

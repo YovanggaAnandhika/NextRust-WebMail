@@ -1,6 +1,18 @@
 import Link from "next/link";
 import { X } from "lucide-react";
-import type { ShellNavGroup } from "@/components/layout/AppShellFrame";
+
+export interface ShellNavItem {
+  key: string;
+  label: string;
+  desc: string;
+  href: string;
+  icon: React.ReactNode;
+}
+
+export interface ShellNavGroup {
+  title: string;
+  items: ShellNavItem[];
+}
 
 interface ShellSidebarProps {
   brandTitle: string;

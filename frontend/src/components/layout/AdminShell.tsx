@@ -1,5 +1,6 @@
 import { Globe, Activity, Shield, Users, Key, Server, Lock, FileClock } from "lucide-react";
-import { AppShellFrame, ShellNavGroup } from "@/components/layout/AppShellFrame";
+import { AppShellFrame } from "@/components/layout/AppShellFrame";
+import type { ShellNavGroup } from "@/components/layout/ShellSidebar";
 
 interface AdminShellProps {
   activeMenu: "dashboard" | "domains" | "queue" | "mailboxes" | "access" | "certificates" | "audit-logs";

@@ -1,8 +1,8 @@
 .PHONY: dev check check-backend check-frontend build push deploy
 
 DOCKER_USER ?= yovanggaanandhika
-BACKEND_IMAGE := $(DOCKER_USER)/dka-product-dkamail:core
-FRONTEND_IMAGE := $(DOCKER_USER)/dka-product-dkamail:ui
+BACKEND_IMAGE := $(DOCKER_USER)/dka-product-mail:core
+FRONTEND_IMAGE := $(DOCKER_USER)/dka-product-mail:ui
 PLATFORMS := linux/amd64,linux/arm64
 
 dev:

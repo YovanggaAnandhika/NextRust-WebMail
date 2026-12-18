@@ -6,20 +6,7 @@ import { useRouter } from "next/navigation";
 import { Menu, Search, Settings, SlidersHorizontal } from "lucide-react";
 import { ThemeToggle } from "@/contexts/ThemeProvider";
 import { NavbarUserMenu } from "@/components/layout/NavbarUserMenu";
-import { ShellSidebar } from "@/components/layout/ShellSidebar";
-
-export interface ShellNavItem {
-  key: string;
-  label: string;
-  desc: string;
-  href: string;
-  icon: React.ReactNode;
-}
-
-export interface ShellNavGroup {
-  title: string;
-  items: ShellNavItem[];
-}
+import { ShellSidebar, type ShellNavGroup } from "@/components/layout/ShellSidebar";
 
 interface AppShellFrameProps {
   mode: "mail" | "admin";
